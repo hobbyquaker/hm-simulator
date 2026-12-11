@@ -269,6 +269,8 @@ sim.scriptInclusion('hmip', '3014F711A000000000000088', {
 sim.scriptInclusion('hmip', '3014F711A000000000000089', {refuse: 'key-server', devices: [hmipDevice]});
 sim.getInclusions('hmip'); // [{sgtin, result: 'paired' | 'declined' | 'ignored' | 'rejected' | …, ts}]
 sim.getInstallWhitelist('hmip'); // the open install mode's [{ADDRESS, KEY_MODE, KEY}], [] without one
+sim.removeInclusion('hmip', '3014F711A000000000000089'); // out of reach again (all without an SGTIN)
+sim.getInstallModeLog('rfd'); // every setInstallMode call: [{on, time, mode, address, ts}]
 ```
 
 **Values and events**
@@ -359,12 +361,18 @@ sim.regaSim.scripts; // every script the ReGa mock received
 - The radio module is the HmIP device whose address is the last 14 characters of the interface's
   address in `listBidcosInterfaces` (its SGTIN), or a device of a radio module's type
   (`RPI-RF-MOD`, `HmIP-RFUSB`); without one only `listBidcosInterfaces` changes.
-- `offerFirmware` sets `AVAILABLE_FIRMWARE`, `FIRMWARE_UPDATE_STATE: 'NEW_FIRMWARE_AVAILABLE'` and
-  `UPDATABLE` in the device description and `UPDATE_PENDING` on `:0`, and sends `updateDevice`.
-  `updateFirmware`/`installFirmware` then walk `FIRMWARE_UPDATE_STATE` through
-  `DO_UPDATE_PENDING`, `PERFORMING_UPDATE` and `UP_TO_DATE` (an `updateDevice` each, one step per
-  `firmwareUpdateDelay`) and set `FIRMWARE` at the end. Without an offer they only record the call.
-  The state names are the RPC specification's; the timing is the simulator's model.
+- `offerFirmware` sets `AVAILABLE_FIRMWARE` and `UPDATABLE` (`1`, `true` where the description
+  holds a boolean) in the device description and `UPDATE_PENDING` on `:0`, and sends
+  `updateDevice`. On HmIP it sets `FIRMWARE_UPDATE_STATE: 'NEW_FIRMWARE_AVAILABLE'` as well, and
+  `updateFirmware`/`installFirmware` then walk it through `DO_UPDATE_PENDING`, `PERFORMING_UPDATE`
+  and `UP_TO_DATE` (an `updateDevice` each, one step per `firmwareUpdateDelay`) and set `FIRMWARE`
+  at the end. rfd and hs485d have no `FIRMWARE_UPDATE_STATE`: there the update sets `FIRMWARE`
+  after three steps' time. Without an offer they only record the call. The state names are the
+  RPC specification's; the timing is the simulator's model.
+- The install mode: `setInstallMode(on, time, mode)` is recorded (`getInstallModeLog`). Mode 2
+  resets the MASTER paramsets of the devices that join in it (what the simulator stored and what
+  `paramsets` seeded for them). The temporary key of `setTempKey` lasts until the install mode
+  ends - switched off, run out, or the interface restarted.
 - `schedule` runs any scenario call on the simulator's timer (`at` in milliseconds from now) and
   resolves with the results; `close()` cancels what did not run yet.
 
@@ -982,8 +990,8 @@ there. The flags win over the file:
 arguments. The answer is `{"result": ...}`; a fault is `400` with `faultCode` and `faultString`, an
 unknown call `404`. `GET /ports` answers the ports. The calls: `addDevice`, `removeDevice`,
 `fireEvent`, `fireEvents`, `sendCondition`, `getOutputs`, `fireWeekProgramEntry`, `runWeekPrograms`, `setValue` (the device reporting a value, as a behaviour script does),
-`setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `getInclusions`,
-`getInstallWhitelist`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
+`setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `removeInclusion`, `getInclusions`,
+`getInstallWhitelist`, `getInstallModeLog`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
 `restartInterface`, `injectFault`, `clearFaults`, `setReachable`, `setLowBattery`, `setDutyCycle`,
 `setCarrierSense`, `offerFirmware`, `schedule`, `getDevice`, `getWriteLog`, `getConfigPending`, `setConfigPending`, `clearConfigPending`,
 `getPoisonedChannels`, `getMissingParamsetDescriptions`, `getCallbackLog`, `getTempKey`,

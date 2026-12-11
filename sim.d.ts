@@ -457,6 +457,10 @@ declare class HmSim {
     scriptKeyMismatch(iface: string, serial: string, script?: HmSim.KeyMismatchScript): void;
     /** An HmIP device in reach of the next install mode: joins, or is declined for a whitelist key that is not its own. */
     scriptInclusion(iface: string, sgtin: string, script?: HmSim.InclusionScript): void;
+    /** Takes back what scriptInclusion() put in reach (one SGTIN, or all of the interface); answers how many. */
+    removeInclusion(iface: string, sgtin?: string): number;
+    /** Every setInstallMode call of an interface, oldest first. */
+    getInstallModeLog(iface: string): Array<{on: boolean; time: number; mode: number; address?: string; ts: number}>;
     /** Every inclusion request of a scripted device, oldest first. */
     getInclusions(iface: string): HmSim.Inclusion[];
     /** The whitelist of the open install mode, `[]` without one. */

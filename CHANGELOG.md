@@ -31,6 +31,13 @@ GitHub release notes.
   the simulator's clock and set their level on the virtual channels their `WP_TARGET_CHANNELS` bits
   name (bit n = the n-th virtual channel, measured); `fireWeekProgramEntry` and `runWeekPrograms`
   fire them on demand.
+- The temporary key of `setTempKey` ends with the install mode (switched off, run out, or the
+  interface restarted), as the specification describes it; it stayed until the next `setTempKey`.
+- `setInstallMode`'s mode 2 resets the MASTER paramsets of the devices that join in it; every call
+  is recorded, the new scenario call `getInstallModeLog` answers them.
+- The new scenario call `removeInclusion` takes a device of `scriptInclusion` out of reach again.
+- `offerFirmware` on rfd and hs485d sets no `FIRMWARE_UPDATE_STATE` (their descriptions have no such
+  field) and sets `UPDATABLE` to 1; the update then sets `FIRMWARE`. HmIP is unchanged.
 
 - `abortDeleteDevice(address)`, and `deleteDevice` with `DELETE_FLAG_DEFER` (4): an unreachable
   device's delete waits until the device is reachable again, and can be cancelled meanwhile; the

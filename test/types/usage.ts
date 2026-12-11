@@ -59,6 +59,8 @@ async function scenario(): Promise<void> {
     sim.scriptInclusion('hmip', '3014F711A000000000000001', {refuse: 'key-server'});
     // @ts-expect-error refuse is one of three reasons
     sim.scriptInclusion('hmip', '3014F711A000000000000001', {refuse: 'nope'});
+    const removed: number = sim.removeInclusion('hmip', '3014F711A000000000000001') + sim.removeInclusion('hmip');
+    const modes: number[] = sim.getInstallModeLog('rfd').map((entry) => entry.mode);
     const refused: 'rejected' | 'aborted' | 'unsupported' | 'paired' | 'declined' | 'ignored' =
         sim.getInclusions('hmip')[0].result;
     const found: HmSim.DeviceDescription | false = sim.getDevice('rfd', 'ABC0000001:1');

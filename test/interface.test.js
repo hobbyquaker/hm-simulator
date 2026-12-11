@@ -74,8 +74,11 @@ describe('interface and service methods', () => {
         await rfd('setInstallMode', [true, 60, 1]);
         assert.equal(sim.getTempKey('rfd'), 'geheim');
         await rfd('setInstallMode', [false]);
+        // the end of the install mode takes it away
+        assert.equal(sim.getTempKey('rfd'), '');
 
         // the empty string is how it goes back to the interface's own key
+        await rfd('setTempKey', ['geheim']);
         assert.equal(await rfd('setTempKey', ['']), '');
         assert.equal(sim.getTempKey('rfd'), '');
 
