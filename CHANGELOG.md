@@ -13,6 +13,16 @@ GitHub release notes.
   off timer, one dim step per long press. `activateLinkParamset` runs the profile the same way. The
   new scenario call `sendCondition` sends a condition value of the test's choosing. Off by default:
   nothing changes for a test that does not ask for it.
+- With `deviceLogic`, virtual actuator channels combine: an HmIP output's transmitter reports
+  `(((0 o A) o B) o C)` over the 17 `LOGIC_COMBINATION` rules (`LOGIC_COMBINATION_2` for a blind's
+  slats) at every level change of A, B or C, so a changed rule applies at the next level change, as
+  measured; the interface option `transmitterEventDelay` delays the report by the transmitter's
+  `EVENT_DELAY_*`. A BidCos dimmer combines its real and virtual channels the same way. The new
+  scenario call `getOutputs` shows each output with its channels' rules and levels.
+- With `deviceLogic`, week programs run: a `*_WEEK_PROFILE` channel's fixed-time entries fire on
+  the simulator's clock and set their level on the virtual channels their `WP_TARGET_CHANNELS` bits
+  name (bit n = the n-th virtual channel, measured); `fireWeekProgramEntry` and `runWeekPrograms`
+  fire them on demand.
 
 - `abortDeleteDevice(address)`, and `deleteDevice` with `DELETE_FLAG_DEFER` (4): an unreachable
   device's delete waits until the device is reachable again, and can be cancelled meanwhile; the

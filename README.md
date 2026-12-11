@@ -201,7 +201,7 @@ decodes it the same, a check that matches the bytes sees what a CCU sends.
 | `metadata`                 | `{}`                                                 | what `getMetadata` answers before any `setMetadata`, `{<iface>: {<address>: {<key>: value}}}` |
 | `paramsets`                | `{}`                                                 | stored values to start with, `{<iface>: {<address>: {<MASTER\|VALUES\|SERVICE\|peer>: {}}}}`  |
 | `paramsetIds`              | `{}`                                                 | what `getParamsetId` answers first, `{<iface>: {<address>: {<paramset>: id}}}`                |
-| `deviceLogic`              | `false`                                              | the devices act on their own: [direct links run](#devices-acting-on-their-own)                |
+| `deviceLogic`              | `false`                                              | [the devices act on their own](#devices-acting-on-their-own): links, virtual channels         |
 | `config.listenAddress`     | all interfaces                                       | `'127.0.0.1'` in tests                                                                        |
 | `config.binrpcListenPort`  | –                                                    | rfd                                                                                           |
 | `config.xmlrpcListenPort`  | –                                                    | hmipserver                                                                                    |
@@ -237,6 +237,7 @@ decodes it the same, a check that matches the bytes sees what a CCU sends.
 | `getServiceMessagesFault`      | `false`                                                                        | answer `getServiceMessages` with the unknown-method fault (`Invalid XML-RPC message`), as VirtualDevices, CUxD and hmipserver were seen to on 3.89.x                                                          |
 | `version`                      | `'2.6.0'` for `rfd` and `wired`, `'3.89.11.20260919'` for `hmip`               | what `getVersion` answers; the rest has no `getVersion`                                                                                                                                                       |
 | `lgwStatus`                    | –                                                                              | BidCos only: what `getLGWStatus` answers; without it the method is unknown, as on rfd 3.89.11                                                                                                                 |
+| `transmitterEventDelay`        | `false`                                                                        | with `deviceLogic`: an output's transmitter reports after its `EVENT_DELAY_VALUE` × `EVENT_DELAY_UNIT` (measured: ~3 s on an HmIPW-DRS8), not at once                                                         |
 | `deviceLogic`                  | the `deviceLogic` option                                                       | the devices of this interface act on their own, see [Devices acting on their own](#devices-acting-on-their-own)                                                                                               |
 
 ## Scenario API
@@ -283,6 +284,10 @@ sim.api.emit('setValue', 'rfd', 'LAB0000002:1', 'STATE', true); // as a behaviou
 sim.setValue('hmip', 'HmIP-RCV-1:45', 'PRESS_SHORT', true); // a virtual key: its links run in the receivers
 sim.setValue('rfd', 'LAB0000003:1', 'STATE', true, {internal: true}); // a contact opens: condition value 200
 sim.sendCondition('rfd', 'LAB0000003:1', 120); // a condition telegram with a value of the test's choosing
+sim.setValue('hmip', '00000000000014:3', 'STATE', true); // B of an output: the transmitter :1 reports A o B o C
+sim.getOutputs('hmip', '00000000000014'); // [{transmitter, family, channels: [{letter, rule, level}], level}]
+sim.fireWeekProgramEntry('hmip', '00000000000014:33', 1); // entry 01 now: its level on its target channels
+sim.runWeekPrograms('hmip', new Date(2026, 11, 14, 8, 24)); // the entries due then, as the clock fires them
 ```
 
 **Service messages, device and radio health**
@@ -608,6 +613,45 @@ telegram wins; every relayed `PRESS_LONG` is a press of its own, one dim step, a
 profile reverses on each. The rest - the condition values, the reduced jump table, `OFF_TIME`,
 `ON_TIME_MODE` and the `ELSE_` profiles, which are not simulated - is the simulator's model.
 
+**Virtual channels combine.** An HmIP or HmIPW output is a `*_TRANSMITTER` channel followed by
+three `*_VIRTUAL_RECEIVER` channels A, B, C, found by type, never by number. At every level change
+of one of them (`LEVEL`, `LEVEL_2`, `STATE`: a client's `setValue`, a link, a week program, a device
+report) the transmitter reports `(((0 o A) o B) o C)`, each `o` the `LOGIC_COMBINATION` of the
+channel on its right (`LOGIC_COMBINATION_2` for a blind's `LEVEL_2`), with the 17 rules:
+
+| rule              | `r o x`                                | rule                | `r o x`               |
+| ----------------- | -------------------------------------- | ------------------- | --------------------- |
+| `LOGIC_INACTIVE`  | `r`                                    | `LOGIC_PLUS`        | `min(1, r + x)`       |
+| `LOGIC_OR`        | `max(r, x)`                            | `LOGIC_MINUS`       | `max(0, r - x)`       |
+| `LOGIC_AND`       | `min(r, x)`                            | `LOGIC_MUL`         | `r * x`               |
+| `LOGIC_XOR`       | `x` if `r` = 0, `r` if `x` = 0, else 0 | `LOGIC_PLUSINVERS`  | `min(1, r + (1 - x))` |
+| `LOGIC_NOR`       | `1 - max(r, x)`                        | `LOGIC_MINUSINVERS` | `max(0, r - (1 - x))` |
+| `LOGIC_NAND`      | `1 - min(r, x)`                        | `LOGIC_MULINVERS`   | `r * (1 - x)`         |
+| `LOGIC_ORINVERS`  | `max(r, 1 - x)`                        | `LOGIC_INVERSPLUS`  | `1 - min(1, r + x)`   |
+| `LOGIC_ANDINVERS` | `min(r, 1 - x)`                        | `LOGIC_INVERSMINUS` | `1 - max(0, r - x)`   |
+|                   |                                        | `LOGIC_INVERSMUL`   | `1 - r * x`           |
+
+Levels are 0..1 (a switch 0 or 1), the result rounded to 0.5 %; a rule the value list does not have
+counts as `LOGIC_OR`, the default. These are the formulas of homematic-device-config's engine, whose
+conformance cases (`test/data/hdc-virtual-cases.json`: every rule at six level pairs, eQ-3's
+worked example A 70 % OR, B 25 % NOR, C 80 % ANDINVERS = 20 %) the tests run against the
+simulated devices. Measured on an HmIPW-DRS8 (2026-12-11): `((0 o A) o B) o C` on a switch (0 AND A
+is off; C on ANDINVERS blocks; XOR of two on is off); **a changed rule applies at the next level
+change** of one of the three channels, not at once; each channel holds one state; the transmitter
+reports late, after its `EVENT_DELAY_*` (`transmitterEventDelay`; at once by default). A BidCos
+dimmer combines its real `DIMMER` channel and its `VIRTUAL_DIMMER` channels the same way (an
+inference from the device files); no channel reports that output, `getOutputs` does.
+
+**Week programs run.** A `*_WEEK_PROFILE` channel's entries `NN_WP_*` (MASTER) fire on the
+simulator's clock, checked once a minute in local time: the weekday bit (`WP_WEEKDAY`, bit 0 Sunday
+… bit 6 Saturday), `WP_CONDITION` `FIXED`, `WP_FIXED_HOUR`:`WP_FIXED_MINUTE`. An entry sets
+`WP_LEVEL` (a switch on above 0; `WP_LEVEL_2` on a blind, 1.01 leaves it) on every virtual channel
+whose bit is set in `WP_TARGET_CHANNELS`: **bit n is the device's n-th virtual channel in channel
+order** (measured on the DRS8: `:2` bit 0 … `:6` bit 3, `:7` bit 4). A duration short of permanent
+(`WP_DURATION_FACTOR` × `WP_DURATION_BASE`) switches the channels off again. The astro conditions
+are not simulated; `fireWeekProgramEntry` runs any entry on demand, `runWeekPrograms` the entries
+due at a given time. The power-up behaviour (`POWERUP_*`) is not simulated.
+
 hmipserver keeps the name and description of `addLink` and `setLinkInfo` (measured on 2.2.0; an
 older study saw them dropped), as the simulator does. The same measurement saw hmipserver store an
 enum value outside the `VALUE_LIST` in MASTER (`LOGIC_COMBINATION` 99 or `'LOGIC_FOO'`), read it
@@ -883,7 +927,7 @@ Usage: hm-simulator [options]
   --behavior-path <dir>     behaviour scripts, default the bundled examples
   --no-behaviors            no behaviour scripts
   --control-port <port>     the scenario API over HTTP on 127.0.0.1, off unless given
-  --device-logic            the devices act on their own: direct links run
+  --device-logic            the devices act on their own: links, virtual channels, week programs
   -v, --verbosity <level>   error|warn|info|debug, default info
   --version
   -h, --help
@@ -925,7 +969,7 @@ there. The flags win over the file:
 `POST /scenario/<call>` with a JSON array of the arguments, `GET /scenario/<call>` for one without
 arguments. The answer is `{"result": ...}`; a fault is `400` with `faultCode` and `faultString`, an
 unknown call `404`. `GET /ports` answers the ports. The calls: `addDevice`, `removeDevice`,
-`fireEvent`, `fireEvents`, `sendCondition`, `setValue` (the device reporting a value, as a behaviour script does),
+`fireEvent`, `fireEvents`, `sendCondition`, `getOutputs`, `fireWeekProgramEntry`, `runWeekPrograms`, `setValue` (the device reporting a value, as a behaviour script does),
 `setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `getInclusions`,
 `getInstallWhitelist`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
 `restartInterface`, `injectFault`, `clearFaults`, `setReachable`, `setLowBattery`, `setDutyCycle`,

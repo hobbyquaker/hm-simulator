@@ -38,7 +38,7 @@ const sim = new HmSim({
 
 // @ts-expect-error a configPendingMode that does not exist
 new HmSim({interfaces: {rfd: {configPendingMode: 'lenient'}}});
-new HmSim({deviceLogic: true, interfaces: {rfd: {deviceLogic: false}}});
+new HmSim({deviceLogic: true, interfaces: {rfd: {deviceLogic: false}, hmip: {transmitterEventDelay: true}}});
 // @ts-expect-error behaviorPath is a string or false
 new HmSim({behaviorPath: true});
 // @ts-expect-error ports are numbers
@@ -68,6 +68,9 @@ async function scenario(): Promise<void> {
     const count: number = sim.fireEvents('hmip', [['X:1', 'LEVEL', 0.5]], {batch: 10});
     const ran: number = sim.sendCondition('rfd', 'ABC0000002:1', 200);
     const acting: boolean = sim.deviceLogicOn('hmip');
+    const outputLevel: number | null = sim.getOutputs('hmip', 'X')[0].level;
+    const targets: string[] = sim.fireWeekProgramEntry('hmip', 'X:33', 1);
+    const due: Array<{address: string; entry: number}> = sim.runWeekPrograms('hmip', new Date());
     sim.setValue('rfd', 'ABC0000001:1', 'STATE', true, {internal: true});
     const value: unknown = sim.getValue('rfd', 'ABC0000001:1', 'STATE');
     const paramset: Record<string, unknown> = sim.getParamset('rfd', 'ABC0000001:1', 'MASTER');
@@ -142,6 +145,9 @@ async function scenario(): Promise<void> {
         count,
         ran,
         acting,
+        outputLevel,
+        targets,
+        due,
         value,
         paramset,
         read,

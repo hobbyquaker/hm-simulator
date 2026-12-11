@@ -1,0 +1,967 @@
+{
+  "_comment": [
+    "The virtual channels of an actuator output: virtualOutputs on a device type's channels, and combineLevels",
+    "on the rules and levels of a group in A, B, C order (each rule against A, eQ-3's example, the lab's groups)."
+  ],
+  "cases": [
+    {
+      "id": "virtual-outputs-HmIP-RF-HmIP-PDT",
+      "kind": "virtual",
+      "input": {
+        "op": "outputs",
+        "channels": [
+          {"ADDRESS":"00000000000006:0","TYPE":"MAINTENANCE","INDEX":0},
+          {"ADDRESS":"00000000000006:1","TYPE":"KEY_TRANSCEIVER","INDEX":1},
+          {"ADDRESS":"00000000000006:2","TYPE":"DIMMER_TRANSMITTER","INDEX":2},
+          {"ADDRESS":"00000000000006:3","TYPE":"DIMMER_VIRTUAL_RECEIVER","INDEX":3},
+          {"ADDRESS":"00000000000006:4","TYPE":"DIMMER_VIRTUAL_RECEIVER","INDEX":4},
+          {"ADDRESS":"00000000000006:5","TYPE":"DIMMER_VIRTUAL_RECEIVER","INDEX":5},
+          {"ADDRESS":"00000000000006:6","TYPE":"DIMMER_WEEK_PROFILE","INDEX":6}
+        ]
+      },
+      "expect": [
+        {
+          "transmitter": "00000000000006:2",
+          "family": "dimmer",
+          "channels": [
+            {"address":"00000000000006:3","type":"DIMMER_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000006:4","type":"DIMMER_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000006:5","type":"DIMMER_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        }
+      ]
+    },
+    {
+      "id": "virtual-outputs-HmIP-RF-HmIP-BBL",
+      "kind": "virtual",
+      "input": {
+        "op": "outputs",
+        "channels": [
+          {"ADDRESS":"00000000000004:0","TYPE":"MAINTENANCE","INDEX":0},
+          {"ADDRESS":"00000000000004:1","TYPE":"KEY_TRANSCEIVER","INDEX":1},
+          {"ADDRESS":"00000000000004:2","TYPE":"KEY_TRANSCEIVER","INDEX":2},
+          {"ADDRESS":"00000000000004:3","TYPE":"BLIND_TRANSMITTER","INDEX":3},
+          {"ADDRESS":"00000000000004:4","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":4},
+          {"ADDRESS":"00000000000004:5","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":5},
+          {"ADDRESS":"00000000000004:6","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":6},
+          {"ADDRESS":"00000000000004:7","TYPE":"BLIND_WEEK_PROFILE","INDEX":7}
+        ]
+      },
+      "expect": [
+        {
+          "transmitter": "00000000000004:3",
+          "family": "blind",
+          "channels": [
+            {"address":"00000000000004:4","type":"BLIND_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000004:5","type":"BLIND_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000004:6","type":"BLIND_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        }
+      ]
+    },
+    {
+      "id": "virtual-outputs-HmIP-RF-HmIPW-DRS8",
+      "kind": "virtual",
+      "input": {
+        "op": "outputs",
+        "channels": [
+          {"ADDRESS":"00000000000014:0","TYPE":"MAINTENANCE","INDEX":0},
+          {"ADDRESS":"00000000000014:1","TYPE":"SWITCH_TRANSMITTER","INDEX":1},
+          {"ADDRESS":"00000000000014:2","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":2},
+          {"ADDRESS":"00000000000014:3","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":3},
+          {"ADDRESS":"00000000000014:4","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":4},
+          {"ADDRESS":"00000000000014:5","TYPE":"SWITCH_TRANSMITTER","INDEX":5},
+          {"ADDRESS":"00000000000014:6","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":6},
+          {"ADDRESS":"00000000000014:7","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":7},
+          {"ADDRESS":"00000000000014:8","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":8},
+          {"ADDRESS":"00000000000014:9","TYPE":"SWITCH_TRANSMITTER","INDEX":9},
+          {"ADDRESS":"00000000000014:10","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":10},
+          {"ADDRESS":"00000000000014:11","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":11},
+          {"ADDRESS":"00000000000014:12","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":12},
+          {"ADDRESS":"00000000000014:13","TYPE":"SWITCH_TRANSMITTER","INDEX":13},
+          {"ADDRESS":"00000000000014:14","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":14},
+          {"ADDRESS":"00000000000014:15","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":15},
+          {"ADDRESS":"00000000000014:16","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":16},
+          {"ADDRESS":"00000000000014:17","TYPE":"SWITCH_TRANSMITTER","INDEX":17},
+          {"ADDRESS":"00000000000014:18","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":18},
+          {"ADDRESS":"00000000000014:19","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":19},
+          {"ADDRESS":"00000000000014:20","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":20},
+          {"ADDRESS":"00000000000014:21","TYPE":"SWITCH_TRANSMITTER","INDEX":21},
+          {"ADDRESS":"00000000000014:22","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":22},
+          {"ADDRESS":"00000000000014:23","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":23},
+          {"ADDRESS":"00000000000014:24","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":24},
+          {"ADDRESS":"00000000000014:25","TYPE":"SWITCH_TRANSMITTER","INDEX":25},
+          {"ADDRESS":"00000000000014:26","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":26},
+          {"ADDRESS":"00000000000014:27","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":27},
+          {"ADDRESS":"00000000000014:28","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":28},
+          {"ADDRESS":"00000000000014:29","TYPE":"SWITCH_TRANSMITTER","INDEX":29},
+          {"ADDRESS":"00000000000014:30","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":30},
+          {"ADDRESS":"00000000000014:31","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":31},
+          {"ADDRESS":"00000000000014:32","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":32},
+          {"ADDRESS":"00000000000014:33","TYPE":"SWITCH_WEEK_PROFILE","INDEX":33}
+        ]
+      },
+      "expect": [
+        {
+          "transmitter": "00000000000014:1",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:2","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:3","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:4","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:5",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:6","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:7","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:8","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:9",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:10","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:11","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:12","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:13",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:14","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:15","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:16","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:17",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:18","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:19","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:20","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:21",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:22","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:23","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:24","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:25",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:26","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:27","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:28","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000014:29",
+          "family": "switch",
+          "channels": [
+            {"address":"00000000000014:30","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000014:31","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000014:32","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        }
+      ]
+    },
+    {
+      "id": "virtual-outputs-HmIP-RF-HmIPW-DRBL4",
+      "kind": "virtual",
+      "input": {
+        "op": "outputs",
+        "channels": [
+          {"ADDRESS":"00000000000101:0","TYPE":"MAINTENANCE","INDEX":0},
+          {"ADDRESS":"00000000000101:1","TYPE":"BLIND_TRANSMITTER","INDEX":1},
+          {"ADDRESS":"00000000000101:2","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":2},
+          {"ADDRESS":"00000000000101:3","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":3},
+          {"ADDRESS":"00000000000101:4","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":4},
+          {"ADDRESS":"00000000000101:5","TYPE":"BLIND_TRANSMITTER","INDEX":5},
+          {"ADDRESS":"00000000000101:6","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":6},
+          {"ADDRESS":"00000000000101:7","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":7},
+          {"ADDRESS":"00000000000101:8","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":8},
+          {"ADDRESS":"00000000000101:9","TYPE":"BLIND_TRANSMITTER","INDEX":9},
+          {"ADDRESS":"00000000000101:10","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":10},
+          {"ADDRESS":"00000000000101:11","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":11},
+          {"ADDRESS":"00000000000101:12","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":12},
+          {"ADDRESS":"00000000000101:13","TYPE":"BLIND_TRANSMITTER","INDEX":13},
+          {"ADDRESS":"00000000000101:14","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":14},
+          {"ADDRESS":"00000000000101:15","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":15},
+          {"ADDRESS":"00000000000101:16","TYPE":"BLIND_VIRTUAL_RECEIVER","INDEX":16},
+          {"ADDRESS":"00000000000101:17","TYPE":"BLIND_WEEK_PROFILE","INDEX":17}
+        ]
+      },
+      "expect": [
+        {
+          "transmitter": "00000000000101:1",
+          "family": "blind",
+          "channels": [
+            {"address":"00000000000101:2","type":"BLIND_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000101:3","type":"BLIND_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000101:4","type":"BLIND_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000101:5",
+          "family": "blind",
+          "channels": [
+            {"address":"00000000000101:6","type":"BLIND_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000101:7","type":"BLIND_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000101:8","type":"BLIND_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000101:9",
+          "family": "blind",
+          "channels": [
+            {"address":"00000000000101:10","type":"BLIND_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000101:11","type":"BLIND_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000101:12","type":"BLIND_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        },
+        {
+          "transmitter": "00000000000101:13",
+          "family": "blind",
+          "channels": [
+            {"address":"00000000000101:14","type":"BLIND_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"00000000000101:15","type":"BLIND_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"00000000000101:16","type":"BLIND_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        }
+      ]
+    },
+    {
+      "id": "virtual-outputs-HmIP-RF-HMIP-PS",
+      "kind": "virtual",
+      "input": {
+        "op": "outputs",
+        "channels": [
+          {"ADDRESS":"000213C990986A:0","TYPE":"MAINTENANCE","INDEX":0},
+          {"ADDRESS":"000213C990986A:1","TYPE":"KEY_TRANSCEIVER","INDEX":1},
+          {"ADDRESS":"000213C990986A:2","TYPE":"SWITCH_TRANSMITTER","INDEX":2},
+          {"ADDRESS":"000213C990986A:3","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":3},
+          {"ADDRESS":"000213C990986A:4","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":4},
+          {"ADDRESS":"000213C990986A:5","TYPE":"SWITCH_VIRTUAL_RECEIVER","INDEX":5}
+        ]
+      },
+      "expect": [
+        {
+          "transmitter": "000213C990986A:2",
+          "family": "switch",
+          "channels": [
+            {"address":"000213C990986A:3","type":"SWITCH_VIRTUAL_RECEIVER","letter":"A","position":0},
+            {"address":"000213C990986A:4","type":"SWITCH_VIRTUAL_RECEIVER","letter":"B","position":1},
+            {"address":"000213C990986A:5","type":"SWITCH_VIRTUAL_RECEIVER","letter":"C","position":2}
+          ],
+          "combinable": true
+        }
+      ]
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INACTIVE","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INACTIVE","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INACTIVE","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INACTIVE","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_INACTIVE","level":0.25}]},
+      "expect": 0.7
+    },
+    {
+      "id": "virtual-combine-LOGIC-INACTIVE-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_INACTIVE","level":0.6}]},
+      "expect": 0.3
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_OR","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_OR","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_OR","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_OR","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_OR","level":0.25}]},
+      "expect": 0.7
+    },
+    {
+      "id": "virtual-combine-LOGIC-OR-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_OR","level":0.6}]},
+      "expect": 0.6
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_AND","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_AND","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_AND","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_AND","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_AND","level":0.25}]},
+      "expect": 0.25
+    },
+    {
+      "id": "virtual-combine-LOGIC-AND-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_AND","level":0.6}]},
+      "expect": 0.3
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_XOR","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_XOR","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_XOR","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_XOR","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_XOR","level":0.25}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-XOR-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_XOR","level":0.6}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_NOR","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_NOR","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_NOR","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_NOR","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_NOR","level":0.25}]},
+      "expect": 0.3
+    },
+    {
+      "id": "virtual-combine-LOGIC-NOR-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_NOR","level":0.6}]},
+      "expect": 0.4
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_NAND","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_NAND","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_NAND","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_NAND","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_NAND","level":0.25}]},
+      "expect": 0.75
+    },
+    {
+      "id": "virtual-combine-LOGIC-NAND-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_NAND","level":0.6}]},
+      "expect": 0.7
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ORINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ORINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_ORINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_ORINVERS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_ORINVERS","level":0.25}]},
+      "expect": 0.75
+    },
+    {
+      "id": "virtual-combine-LOGIC-ORINVERS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_ORINVERS","level":0.6}]},
+      "expect": 0.4
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ANDINVERS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ANDINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_ANDINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_ANDINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_ANDINVERS","level":0.25}]},
+      "expect": 0.7
+    },
+    {
+      "id": "virtual-combine-LOGIC-ANDINVERS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_ANDINVERS","level":0.6}]},
+      "expect": 0.3
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_PLUS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_PLUS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_PLUS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_PLUS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_PLUS","level":0.25}]},
+      "expect": 0.95
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_PLUS","level":0.6}]},
+      "expect": 0.9
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MINUS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MINUS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MINUS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MINUS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_MINUS","level":0.25}]},
+      "expect": 0.45
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_MINUS","level":0.6}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MUL","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MUL","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MUL","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MUL","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_MUL","level":0.25}]},
+      "expect": 0.175
+    },
+    {
+      "id": "virtual-combine-LOGIC-MUL-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_MUL","level":0.6}]},
+      "expect": 0.18
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_PLUSINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_PLUSINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_PLUSINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_PLUSINVERS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_PLUSINVERS","level":0.25}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-PLUSINVERS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_PLUSINVERS","level":0.6}]},
+      "expect": 0.7
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MINUSINVERS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MINUSINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MINUSINVERS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MINUSINVERS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_MINUSINVERS","level":0.25}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MINUSINVERS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_MINUSINVERS","level":0.6}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MULINVERS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_MULINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MULINVERS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_MULINVERS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_MULINVERS","level":0.25}]},
+      "expect": 0.525
+    },
+    {
+      "id": "virtual-combine-LOGIC-MULINVERS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_MULINVERS","level":0.6}]},
+      "expect": 0.12
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSPLUS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSPLUS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSPLUS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSPLUS","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_INVERSPLUS","level":0.25}]},
+      "expect": 0.05
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSPLUS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_INVERSPLUS","level":0.6}]},
+      "expect": 0.1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSMINUS","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSMINUS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSMINUS","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSMINUS","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_INVERSMINUS","level":0.25}]},
+      "expect": 0.55
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMINUS-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_INVERSMINUS","level":0.6}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-0-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSMUL","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-0-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_INVERSMUL","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-1-0",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSMUL","level":0}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-1-1",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_INVERSMUL","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-0.7-0.25",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_INVERSMUL","level":0.25}]},
+      "expect": 0.825
+    },
+    {
+      "id": "virtual-combine-LOGIC-INVERSMUL-0.3-0.6",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.3},{"rule":"LOGIC_INVERSMUL","level":0.6}]},
+      "expect": 0.82
+    },
+    {
+      "id": "virtual-combine-eq3-example",
+      "kind": "virtual",
+      "input": {
+        "op": "combine",
+        "steps": [{"rule":"LOGIC_OR","level":0.7},{"rule":"LOGIC_NOR","level":0.25},{"rule":"LOGIC_ANDINVERS","level":0.8}]
+      },
+      "expect": 0.2
+    },
+    {
+      "id": "virtual-combine-zero-and-a",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_AND","level":1}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-c-blocks",
+      "kind": "virtual",
+      "input": {
+        "op": "combine",
+        "steps": [{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ANDINVERS","level":1}]
+      },
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-c-released",
+      "kind": "virtual",
+      "input": {
+        "op": "combine",
+        "steps": [{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_OR","level":0},{"rule":"LOGIC_ANDINVERS","level":0}]
+      },
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-b-enables",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_AND","level":1}]},
+      "expect": 1
+    },
+    {
+      "id": "virtual-combine-b-disables",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":1},{"rule":"LOGIC_AND","level":0}]},
+      "expect": 0
+    },
+    {
+      "id": "virtual-combine-night-cap",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.9},{"rule":"LOGIC_AND","level":0.3}]},
+      "expect": 0.3
+    },
+    {
+      "id": "virtual-combine-floor",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.1},{"rule":"LOGIC_OR","level":0.25}]},
+      "expect": 0.25
+    },
+    {
+      "id": "virtual-combine-inactive-b",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.4},{"rule":"LOGIC_INACTIVE","level":1}]},
+      "expect": 0.4
+    },
+    {
+      "id": "virtual-combine-level-rounding",
+      "kind": "virtual",
+      "input": {"op":"combine","steps":[{"rule":"LOGIC_OR","level":0.333},{"rule":"LOGIC_MUL","level":0.5}]},
+      "expect": 0.165
+    }
+  ]
+}

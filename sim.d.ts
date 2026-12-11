@@ -149,8 +149,10 @@ declare namespace HmSim {
         version?: string;
         /** BidCos only: what `getLGWStatus` answers; unknown method without it */
         lgwStatus?: unknown;
-        /** the devices of this interface act on their own (direct links run); default: the `deviceLogic` option */
+        /** the devices of this interface act on their own (links, virtual channels, week programs); default: the `deviceLogic` option */
         deviceLogic?: boolean;
+        /** with `deviceLogic`: an output's transmitter reports after its EVENT_DELAY, not at once */
+        transmitterEventDelay?: boolean;
     }
 
     /** The ReGa mock (`rega` option). */
@@ -194,10 +196,31 @@ declare namespace HmSim {
         paramsets?: Record<string, Record<string, Record<string, Record<string, unknown>>>>;
         /** `{<iface>: {<address>: {<paramset>: id}}}`, what `getParamsetId` answers before the bundled ids */
         paramsetIds?: Record<string, Record<string, Record<string, string>>>;
-        /** the devices act on their own: direct links run (default `false`) */
+        /** the devices act on their own: direct links, virtual channels, week programs (default `false`) */
         deviceLogic?: boolean;
         tls?: TlsOption;
         auth?: BasicAuth;
+    }
+
+    /** One output of a device's virtual actuator channels, see `getOutputs`. */
+    interface VirtualOutput {
+        /** the channel that reports the output: the HmIP `*_TRANSMITTER`, a BidCos dimmer's real channel */
+        transmitter?: string;
+        family: 'switch' | 'dimmer' | 'shutter' | 'blind' | 'other';
+        channels: Array<{
+            address: string;
+            type: string;
+            letter?: 'A' | 'B' | 'C';
+            position: number;
+            rule: string;
+            level: number;
+        }>;
+        combinable: boolean;
+        /** BidCos: the channels the output combines, the real one first */
+        combines?: string[];
+        /** the output as last evaluated, `null` before the first level change */
+        level: number | null;
+        level2?: number;
     }
 
     interface WriteLogEntry {
@@ -449,6 +472,12 @@ declare class HmSim {
     sendCondition(iface: string, sender: string, value: number): number;
     /** Whether the devices of an interface act on their own (`deviceLogic`). */
     deviceLogicOn(iface: string): boolean;
+    /** The outputs of a device's virtual actuator channels, with the output as last evaluated. */
+    getOutputs(iface: string, address: string): HmSim.VirtualOutput[];
+    /** Runs one week program entry now; needs `deviceLogic`. Answers the channels it set. */
+    fireWeekProgramEntry(iface: string, address: string, entry: number): string[];
+    /** Fires the week program entries due at a time (default now); needs `deviceLogic`. */
+    runWeekPrograms(iface: string, at?: Date | string | number): Array<{address: string; entry: number}>;
     /** A value, checked against the description; `internal` is the device reporting it. */
     setValue(
         iface: string,

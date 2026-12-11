@@ -35,7 +35,7 @@ Usage: hm-simulator [options]
   --behavior-path <dir>     behaviour scripts, default the bundled examples
   --no-behaviors            no behaviour scripts
   --control-port <port>     the scenario API over HTTP on 127.0.0.1, off unless given
-  --device-logic            the devices act on their own: direct links run
+  --device-logic            the devices act on their own: links, virtual channels, week programs
   -v, --verbosity <level>   error|warn|info|debug, default info
   --version
   -h, --help`;
