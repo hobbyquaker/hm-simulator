@@ -201,6 +201,7 @@ decodes it the same, a check that matches the bytes sees what a CCU sends.
 | `metadata`                 | `{}`                                                 | what `getMetadata` answers before any `setMetadata`, `{<iface>: {<address>: {<key>: value}}}` |
 | `paramsets`                | `{}`                                                 | stored values to start with, `{<iface>: {<address>: {<MASTER\|VALUES\|SERVICE\|peer>: {}}}}`  |
 | `paramsetIds`              | `{}`                                                 | what `getParamsetId` answers first, `{<iface>: {<address>: {<paramset>: id}}}`                |
+| `deviceLogic`              | `false`                                              | the devices act on their own: [direct links run](#devices-acting-on-their-own)                |
 | `config.listenAddress`     | all interfaces                                       | `'127.0.0.1'` in tests                                                                        |
 | `config.binrpcListenPort`  | –                                                    | rfd                                                                                           |
 | `config.xmlrpcListenPort`  | –                                                    | hmipserver                                                                                    |
@@ -236,6 +237,7 @@ decodes it the same, a check that matches the bytes sees what a CCU sends.
 | `getServiceMessagesFault`      | `false`                                                                        | answer `getServiceMessages` with the unknown-method fault (`Invalid XML-RPC message`), as VirtualDevices, CUxD and hmipserver were seen to on 3.89.x                                                          |
 | `version`                      | `'2.6.0'` for `rfd` and `wired`, `'3.89.11.20260919'` for `hmip`               | what `getVersion` answers; the rest has no `getVersion`                                                                                                                                                       |
 | `lgwStatus`                    | –                                                                              | BidCos only: what `getLGWStatus` answers; without it the method is unknown, as on rfd 3.89.11                                                                                                                 |
+| `deviceLogic`                  | the `deviceLogic` option                                                       | the devices of this interface act on their own, see [Devices acting on their own](#devices-acting-on-their-own)                                                                                               |
 
 ## Scenario API
 
@@ -273,6 +275,14 @@ sim.fireEvents('hmip', [[address, 'LEVEL', 0.5], ...], {batch: 10}); // a burst 
 sim.setValue('rfd', 'LAB0000002:1', 'STATE', true, {internal: true}); // the device reports a value
 sim.values.rfd['LAB0000002:1'].VALUES.STATE; // the stored state: VALUES, MASTER, LINKS per channel
 sim.api.emit('setValue', 'rfd', 'LAB0000002:1', 'STATE', true); // as a behaviour script does
+```
+
+**Devices acting on their own** (with `deviceLogic`, see [below](#devices-acting-on-their-own))
+
+```js
+sim.setValue('hmip', 'HmIP-RCV-1:45', 'PRESS_SHORT', true); // a virtual key: its links run in the receivers
+sim.setValue('rfd', 'LAB0000003:1', 'STATE', true, {internal: true}); // a contact opens: condition value 200
+sim.sendCondition('rfd', 'LAB0000003:1', 120); // a condition telegram with a value of the test's choosing
 ```
 
 **Service messages, device and radio health**
@@ -554,6 +564,56 @@ of the channels is named twice. The simulator does the same: on `rfd` the `notSu
 fault table in force (`-1 Generic error` under hmipserver's default table, `-1 Failure` under
 `FAULT_TABLES.bidcos`), on every other interface the channels' lists in channel order.
 
+### Devices acting on their own
+
+With `deviceLogic` (the option, `interfaces.<iface>.deviceLogic`, or `--device-logic`) the devices
+do what the interface process told them; without it, as before, links and LINK paramsets are only
+stored.
+
+**Direct links run.** When a sender channel fires, every link with that sender runs in its
+receiver by the receiver's LINK paramset for the sender:
+
+- a key press: `setValue(PRESS_SHORT | PRESS_LONG | PRESS_LONG_START | PRESS_CONT, true)` on a key
+  or a virtual key (HmIP-RCV-50, HM-RCV-50, HMW-RCV-50), by a client over RPC or by the device
+  (`{internal: true}`, a behaviour script, the control port); `PRESS_SHORT` runs the `SHORT_`
+  profile, the others the `LONG_` one. `activateLinkParamset(receiver, sender, long)` runs the
+  profile the same way;
+- a sensor's condition telegram: a device-reported change of `STATE` (a contact, a rotary handle,
+  an input), `MOTION` or `PRESENCE_DETECTION_STATE` on a link sender. The condition value is the
+  simulator's model: `false`/closed 0, `true`/open 200, an enum spread over 0..200 (a rotary
+  handle's closed/tilted/open 0/100/200), a level 0..1 as 0..200; `sendCondition` sends any value.
+
+The receiver follows its profile:
+
+- the action type: inactive; jump (`PROFILE_ACTION_TYPE_JUMP`, `JUMP_TO_TARGET`); toggle; toggle
+  to the sender's press counter (`TOGGLE_TO_COUNTER`, `TOGGLE_INV_TO_COUNTER`,
+  `PROFILE_ACTION_TYPE_TOGGLE_DRIVE_COUNTER`); drive or dim up and down (`DRIVE_UP`, `UPDIM`, ...)
+  one `DIM_STEP` per press within `DIM_MIN_LEVEL`..`DIM_MAX_LEVEL`, to the end without a
+  `DIM_STEP`; `TOGGLE_DRIVE_LAST_DIR` and `TOGGLEDIM` reverse on every press;
+- the jump table `JT_ON`/`JT_OFF` of the receiver's state, reduced to where it comes to rest: the
+  delays and ramps are skipped, `ON_DELAY`, `RAMP_ON`, `ON`, `REFON` end in on, the `OFF` ones in
+  off, `NOP` does nothing;
+- for a condition telegram the condition table `CT_ON`/`CT_OFF` of the receiver's state against
+  `COND_VALUE_LO`/`COND_VALUE_HI` first: the jump is taken only where the value passes;
+- on: `STATE` true, or `LEVEL` = `ON_LEVEL` (1.005, "old level", is the level before the last
+  off); off: `STATE` false or `LEVEL` = `OFF_LEVEL`; a blind's `LEVEL_2` from
+  `ON_LEVEL_2`/`OFF_LEVEL_2` (1.01 leaves it); `ON_TIME` (BidCos seconds, HmIP factor × base; 31 h
+  is permanent) switches off again on the simulator's clock.
+
+The receiver's new value is stored and sent as an event like any device report. Measured
+(2026-12-11, hmipserver of openccu-lite 2.2.0, an HmIPW-DRS8 and the HmIP-RCV-50's keys): a new
+key link (`addLink` with nothing written) toggles (`SHORT_JT_ON` `OFF_DELAY`, `SHORT_JT_OFF`
+`ON_DELAY`, the descriptions' defaults); two senders on one channel do not combine, the last
+telegram wins; every relayed `PRESS_LONG` is a press of its own, one dim step, and the toggle-dim
+profile reverses on each. The rest - the condition values, the reduced jump table, `OFF_TIME`,
+`ON_TIME_MODE` and the `ELSE_` profiles, which are not simulated - is the simulator's model.
+
+hmipserver keeps the name and description of `addLink` and `setLinkInfo` (measured on 2.2.0; an
+older study saw them dropped), as the simulator does. The same measurement saw hmipserver store an
+enum value outside the `VALUE_LIST` in MASTER (`LOGIC_COMBINATION` 99 or `'LOGIC_FOO'`), read it
+back and raise no fault; the simulator's `configPendingMode` `'hmip'` (measured on 3.89.8) faults and
+raises a sticky `CONFIG_PENDING`, and `'strict'` refuses the write.
+
 ### CONFIG_PENDING
 
 What a `putParamset MASTER` does, per interface (`interfaces.<iface>.configPendingMode`):
@@ -823,6 +883,7 @@ Usage: hm-simulator [options]
   --behavior-path <dir>     behaviour scripts, default the bundled examples
   --no-behaviors            no behaviour scripts
   --control-port <port>     the scenario API over HTTP on 127.0.0.1, off unless given
+  --device-logic            the devices act on their own: direct links run
   -v, --verbosity <level>   error|warn|info|debug, default info
   --version
   -h, --help
@@ -864,7 +925,7 @@ there. The flags win over the file:
 `POST /scenario/<call>` with a JSON array of the arguments, `GET /scenario/<call>` for one without
 arguments. The answer is `{"result": ...}`; a fault is `400` with `faultCode` and `faultString`, an
 unknown call `404`. `GET /ports` answers the ports. The calls: `addDevice`, `removeDevice`,
-`fireEvent`, `fireEvents`, `setValue` (the device reporting a value, as a behaviour script does),
+`fireEvent`, `fireEvents`, `sendCondition`, `setValue` (the device reporting a value, as a behaviour script does),
 `setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `getInclusions`,
 `getInstallWhitelist`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
 `restartInterface`, `injectFault`, `clearFaults`, `setReachable`, `setLowBattery`, `setDutyCycle`,

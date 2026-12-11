@@ -149,6 +149,8 @@ declare namespace HmSim {
         version?: string;
         /** BidCos only: what `getLGWStatus` answers; unknown method without it */
         lgwStatus?: unknown;
+        /** the devices of this interface act on their own (direct links run); default: the `deviceLogic` option */
+        deviceLogic?: boolean;
     }
 
     /** The ReGa mock (`rega` option). */
@@ -192,6 +194,8 @@ declare namespace HmSim {
         paramsets?: Record<string, Record<string, Record<string, Record<string, unknown>>>>;
         /** `{<iface>: {<address>: {<paramset>: id}}}`, what `getParamsetId` answers before the bundled ids */
         paramsetIds?: Record<string, Record<string, Record<string, string>>>;
+        /** the devices act on their own: direct links run (default `false`) */
+        deviceLogic?: boolean;
         tls?: TlsOption;
         auth?: BasicAuth;
     }
@@ -441,6 +445,10 @@ declare class HmSim {
     fireEvent(iface: string, address: string, datapoint: string, value: unknown): unknown;
     /** A burst of events as `system.multicall` batches. Answers how many. */
     fireEvents(iface: string, events: HmSim.EventTuple[], options?: {batch?: number}): number;
+    /** A sensor's condition telegram (0..255) to the sender's links; needs `deviceLogic`. Answers how many links ran. */
+    sendCondition(iface: string, sender: string, value: number): number;
+    /** Whether the devices of an interface act on their own (`deviceLogic`). */
+    deviceLogicOn(iface: string): boolean;
     /** A value, checked against the description; `internal` is the device reporting it. */
     setValue(
         iface: string,

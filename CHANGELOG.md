@@ -5,6 +5,15 @@ GitHub release notes.
 
 ## Unreleased
 
+- The option `deviceLogic` (also per interface, and `--device-logic`): the devices act on their
+  own. Direct links run: a key press (`PRESS_SHORT`, `PRESS_LONG`, ... on a key or a virtual key,
+  by a client or by the device) or a sensor's state change drives every receiver linked to the
+  sender, by the receiver's LINK paramset - the action type, the jump table reduced to its end
+  state, the condition table against `COND_VALUE_LO`/`HI`, `ON_LEVEL`/`OFF_LEVEL`, `ON_TIME` as an
+  off timer, one dim step per long press. `activateLinkParamset` runs the profile the same way. The
+  new scenario call `sendCondition` sends a condition value of the test's choosing. Off by default:
+  nothing changes for a test that does not ask for it.
+
 - `abortDeleteDevice(address)`, and `deleteDevice` with `DELETE_FLAG_DEFER` (4): an unreachable
   device's delete waits until the device is reachable again, and can be cancelled meanwhile; the
   scenario call `getPendingDeletes` lists the waiting ones (the simulator's model).

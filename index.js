@@ -35,6 +35,7 @@ Usage: hm-simulator [options]
   --behavior-path <dir>     behaviour scripts, default the bundled examples
   --no-behaviors            no behaviour scripts
   --control-port <port>     the scenario API over HTTP on 127.0.0.1, off unless given
+  --device-logic            the devices act on their own: direct links run
   -v, --verbosity <level>   error|warn|info|debug, default info
   --version
   -h, --help`;
@@ -64,6 +65,7 @@ try {
             auth: {type: 'string'},
             'behavior-path': {type: 'string'},
             'no-behaviors': {type: 'boolean', default: false},
+            'device-logic': {type: 'boolean', default: false},
             'control-port': {type: 'string'},
             verbosity: {type: 'string', short: 'v', default: 'info'},
             version: {type: 'boolean', default: false},
@@ -224,6 +226,9 @@ if (args['no-behaviors']) {
     options.behaviorPath = false;
 } else if (args['behavior-path'] !== undefined) {
     options.behaviorPath = path.resolve(args['behavior-path']);
+}
+if (args['device-logic']) {
+    options.deviceLogic = true;
 }
 options.log = log;
 

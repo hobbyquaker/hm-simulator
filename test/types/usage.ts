@@ -38,6 +38,7 @@ const sim = new HmSim({
 
 // @ts-expect-error a configPendingMode that does not exist
 new HmSim({interfaces: {rfd: {configPendingMode: 'lenient'}}});
+new HmSim({deviceLogic: true, interfaces: {rfd: {deviceLogic: false}}});
 // @ts-expect-error behaviorPath is a string or false
 new HmSim({behaviorPath: true});
 // @ts-expect-error ports are numbers
@@ -65,6 +66,8 @@ async function scenario(): Promise<void> {
     sim.scriptKeyMismatch('rfd', 'KEY0000001', {key: 'k', devices: [device, channel], delay: 10});
     sim.fireEvent('rfd', 'ABC0000001:1', 'STATE', true);
     const count: number = sim.fireEvents('hmip', [['X:1', 'LEVEL', 0.5]], {batch: 10});
+    const ran: number = sim.sendCondition('rfd', 'ABC0000002:1', 200);
+    const acting: boolean = sim.deviceLogicOn('hmip');
     sim.setValue('rfd', 'ABC0000001:1', 'STATE', true, {internal: true});
     const value: unknown = sim.getValue('rfd', 'ABC0000001:1', 'STATE');
     const paramset: Record<string, unknown> = sim.getParamset('rfd', 'ABC0000001:1', 'MASTER');
@@ -137,6 +140,8 @@ async function scenario(): Promise<void> {
         added,
         found,
         count,
+        ran,
+        acting,
         value,
         paramset,
         read,
