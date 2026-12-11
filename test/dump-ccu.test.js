@@ -41,7 +41,11 @@ describe('tools/dump-ccu.js', () => {
             const {fixture, warnings} = await dumpCcu({interfaces: urls(ports), keepSerials: true});
             assert.deepEqual(warnings, []);
             assert.deepEqual(fixture.devices, lab.devices);
-            assert.deepEqual(fixture.paramsetDescriptions, lab.paramsetDescriptions);
+            // the heating group's descriptions were added by hand: no device of the dump has them
+            const dumped = Object.fromEntries(
+                Object.entries(lab.paramsetDescriptions).filter(([key]) => !key.startsWith('VirtualDevices/')),
+            );
+            assert.deepEqual(fixture.paramsetDescriptions, dumped);
             assert.deepEqual(fixture.links, lab.links);
             // hs485d knows no listBidcosInterfaces; the simulator answers it for every interface
             assert.deepEqual(fixture.bidcosInterfaces.rfd, lab.bidcosInterfaces.rfd);

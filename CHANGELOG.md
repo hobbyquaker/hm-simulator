@@ -19,6 +19,14 @@ GitHub release notes.
   measured; the interface option `transmitterEventDelay` delays the report by the transmitter's
   `EVENT_DELAY_*`. A BidCos dimmer combines its real and virtual channels the same way. The new
   scenario call `getOutputs` shows each output with its channels' rules and levels.
+- `replaceDevice` tells the clients `replaceDevice(interface_id, oldAddress, newAddress)`, as the
+  specification names the callback, before the old device's `deleteDevices`; it sent only the
+  latter.
+- `setConfigPending` and `clearConfigPending` are scenario calls on the control port as well: a
+  test raises a `CONFIG_PENDING` that stays (`{sticky: true}`) whatever `configPendingDelay` says.
+- `data/fixtures/lab-2026-09.json`: the HM-CC-TC's week profile in `paramsets` ends every day at
+  24:00 (the descriptions' defaults left end times at 0, which a week editor refuses), and the
+  descriptions of a VirtualDevices heating group (`HmIP-HEATING` 1.0.0) for a test that adds one.
 - With `deviceLogic`, week programs run: a `*_WEEK_PROFILE` channel's fixed-time entries fire on
   the simulator's clock and set their level on the virtual channels their `WP_TARGET_CHANNELS` bits
   name (bit n = the n-th virtual channel, measured); `fireWeekProgramEntry` and `runWeekPrograms`

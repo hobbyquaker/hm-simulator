@@ -140,11 +140,14 @@ Every write is checked against the paramset description (type, range, `VALUE_LIS
 methods.
 
 **Outgoing RPC calls** to every registered logic layer: `listDevices`, `newDevices`,
-`deleteDevices`, `updateDevice`, `event` and `system.multicall`; after a restart with remembered
-clients also `system.listMethods`.
+`deleteDevices`, `updateDevice`, `replaceDevice`, `event` and `system.multicall`; after a restart
+with remembered clients also `system.listMethods`. `replaceDevice(oldAddress, newAddress)` calls
+the specification's `replaceDevice(interface_id, oldDeviceAddress, newDeviceAddress)` on the
+clients, then `deleteDevices` with the old device's addresses (the simulator's model, not measured).
 
 **What is not simulated:** the radio protocol and anything a device does on its own beyond what a
-behaviour script or the scenario API makes it do; firmware behaviour beyond the update states of
+behaviour script or the scenario API makes it do and, with `deviceLogic`, its direct links, virtual
+channels and week programs ([Devices acting on their own](#devices-acting-on-their-own)); firmware behaviour beyond the update states of
 [Device and radio health](#device-and-radio-health); duty cycle and carrier sense beyond the
 levels a test sets; HmIP groups and heating groups as hmipserver forms them (VirtualDevices serves
 whatever devices it is given); the CCU's web UI and JSON-API (`/api/homematic.cgi`); openccu-lite's
@@ -323,6 +326,8 @@ await sim.schedule([{at: 1000, call: 'setReachable', args: ['rfd', 'LAB0000002',
 ```js
 sim.getWriteLog(); // every accepted putParamset: [{iface, address, paramset, values, rejected, ts}]
 sim.getConfigPending('rfd'); // [{address, sticky}]
+sim.setConfigPending('rfd', 'LAB0000002', {sticky: true}); // pending until cleared, whatever configPendingDelay
+sim.clearConfigPending('rfd', 'LAB0000002'); // the device took its configuration
 sim.getPoisonedChannels('hmip'); // channels whose stored MASTER has a parameter they do not have
 sim.getMissingParamsetDescriptions(); // [{iface, key, usedKey}]; empty: the fixture is complete
 sim.getCallbackLog(); // every call to a client: [{iface, client, method, sentAt, answeredAt, error}]
@@ -473,7 +478,14 @@ and `listBidcosInterfaces` names the first as the HmIP radio (its `ADDRESS` is `
 module's device address, as on a CCU). Serials are anonymised consistently in their own shape -
 BidCos `LAB0000001`, HmIP `00000000000004` - link names are empty, and nothing else is changed.
 Real hardware's oddities stay: the CCU's own `HmIP-RCV-50` sends a trailing **empty string** in
-`CHILDREN`, for instance. The file is also a device file for the command line (`--devices`; add
+`CHILDREN`, for instance. Two additions by hand: `paramsets` gives the HM-CC-TC a week profile a
+week editor accepts (the descriptions' defaults leave the end times of slots 3 to 24 at 0, below
+`MIN`; pass `paramsets: lab.paramsets` to the constructor, `--devices` takes it along), and the
+descriptions of a VirtualDevices heating group (`HmIP-HEATING` firmware 1.0.0, `VERSION` 65536:
+channels 0 `MAINTENANCE`, 1 `HEATING_CLIMATECONTROL_TRANSCEIVER`, 2
+`HEATING_CLIMATECONTROL_SWITCH_TRANSMITTER`, 3 `ROTARY_HANDLE_TRANSCEIVER`, 4 `SWITCH_TRANSMITTER`,
+5 `KEY_TRANSCEIVER`) for a test that adds one with `addDevice('virtual', …)`; a group of another
+firmware, `VERSION` or channel type has no description and answers `''`. The file is also a device file for the command line (`--devices`; add
 `--wired-port 0` or a port for BidCos-Wired).
 
 **`data/fixtures/hmip-wired.json`**: a wired blind actuator HmIPW-DRBL4 (firmware 1.6.0, four
@@ -973,7 +985,7 @@ unknown call `404`. `GET /ports` answers the ports. The calls: `addDevice`, `rem
 `setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `getInclusions`,
 `getInstallWhitelist`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
 `restartInterface`, `injectFault`, `clearFaults`, `setReachable`, `setLowBattery`, `setDutyCycle`,
-`setCarrierSense`, `offerFirmware`, `schedule`, `getDevice`, `getWriteLog`, `getConfigPending`,
+`setCarrierSense`, `offerFirmware`, `schedule`, `getDevice`, `getWriteLog`, `getConfigPending`, `setConfigPending`, `clearConfigPending`,
 `getPoisonedChannels`, `getMissingParamsetDescriptions`, `getCallbackLog`, `getTempKey`,
 `getInstallMode`.
 
