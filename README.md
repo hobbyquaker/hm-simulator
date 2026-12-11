@@ -559,6 +559,11 @@ node tools/fixtures-from-paramsets.js --source ../node-red-contrib-ccu/paramsets
 node tools/fixtures-from-paramsets.js --source ../node-red-contrib-ccu/paramsets.json --list
 ```
 
+A device's `RX_MODE` comes from `tools/rx-modes.json`, what the interface processes answered for that
+type (the lab dump, else the descriptions pydevccu recorded); a type missing there is guessed with a
+warning. hmipserver's `RX_MODE` is loose - 0 on mains actuators, 3 or 4 on battery devices, 12 on
+HmIP-Wired - so a client that tells a battery device from a mains one looks at `LOW_BAT` instead.
+
 Such a dump knows the channel _types_ of a device but never their _indexes_, so the channel layout
 comes from `tools/device-layouts.json`. An entry with a `channels` list is the real layout of the
 hardware, read from a `listDevices` dump (HmIP-PDT, HmIP-WRC2, HmIPW-DRS8, HmIPW-DRI16, HmIPW-DRAP,

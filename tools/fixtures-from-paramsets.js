@@ -51,6 +51,8 @@ const IFACE_OF_PREFIX = {
     CUxD: 'cuxd',
 };
 
+const RX_MODES = require('./rx-modes.json').types;
+
 const {values: args} = parseArgs({
     options: {
         source: {type: 'string'},
@@ -185,6 +187,23 @@ function directionOf(channelType) {
     return 0;
 }
 
+/**
+ * The device's RX_MODE as an interface process answers it: the measured value of tools/rx-modes.json
+ * (matched without case, HMIP-WRC2 is HmIP-WRC2), else a guess - 12 on HmIP-Wired, 0 on other HmIP
+ * (hmipserver's answer for mains actuators), 1 (ALWAYS) on BidCos. Add a measured value for a new type.
+ */
+function rxModeOf(prefix, type) {
+    const measured = Object.entries(RX_MODES).find(([known]) => known.toLowerCase() === type.toLowerCase());
+    if (measured) {
+        return measured[1].rxMode;
+    }
+    process.stderr.write(`no measured RX_MODE for ${type}, guessing - add it to tools/rx-modes.json\n`);
+    if (prefix === 'HmIP-RF') {
+        return /^HmIPW-/i.test(type) ? 12 : 0;
+    }
+    return 1;
+}
+
 /** A deterministic serial per device, so that a regenerated fixture keeps its addresses. */
 function serialOf(prefix, type, index) {
     const letters = type
@@ -223,7 +242,7 @@ function build() {
             PARENT: '',
             RF_ADDRESS: 1_000_000 + counter,
             ROAMING: 0,
-            RX_MODE: entry.prefix === 'HmIP-RF' ? 12 : 1,
+            RX_MODE: rxModeOf(entry.prefix, entry.type),
             TYPE: entry.type,
             VERSION: Number(entry.version),
         });

@@ -36,6 +36,11 @@ GitHub release notes.
 - `setInstallMode`'s mode 2 resets the MASTER paramsets of the devices that join in it; every call
   is recorded, the new scenario call `getInstallModeLog` answers them.
 - The new scenario call `removeInclusion` takes a device of `scriptInclusion` out of reach again.
+- `data/fixtures/devices.json`: `RX_MODE` as real devices answer it - 14 (CONFIG, WAKEUP, BURST) on
+  the HM-CC-RT-DN, 0 on the HmIP-PDT; they were 1 and 12. `tools/fixtures-from-paramsets.js` takes
+  the value from the measured table `tools/rx-modes.json`, and a test checks every shipped device
+  list against the lab dump and that table. hmipserver's `RX_MODE` is loose (0 on mains actuators,
+  3 or 4 on battery devices, 12 on HmIP-Wired); the values of `data/devices-hmip.json` are real.
 - `offerFirmware` on rfd and hs485d sets no `FIRMWARE_UPDATE_STATE` (their descriptions have no such
   field) and sets `UPDATABLE` to 1; the update then sets `FIRMWARE`. HmIP is unchanged.
 

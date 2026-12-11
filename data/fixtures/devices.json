@@ -21,7 +21,7 @@
           "PARENT": "",
           "RF_ADDRESS": 1000001,
           "ROAMING": 0,
-          "RX_MODE": 1,
+          "RX_MODE": 14,
           "TYPE": "HM-CC-RT-DN",
           "VERSION": 29
         },
@@ -156,7 +156,7 @@
           "PARENT": "",
           "RF_ADDRESS": 1000002,
           "ROAMING": 0,
-          "RX_MODE": 1,
+          "RX_MODE": 14,
           "TYPE": "HM-CC-RT-DN",
           "VERSION": 29
         },
@@ -336,7 +336,7 @@
           "PARENT": "",
           "RF_ADDRESS": 1000004,
           "ROAMING": 0,
-          "RX_MODE": 12,
+          "RX_MODE": 0,
           "TYPE": "HmIP-PDT",
           "VERSION": 2
         },
