@@ -261,6 +261,103 @@ describe('the calls homematic-manager makes (task 15)', () => {
 
             assert.throws(() => sim.scriptInclusion('hmip', ''), TypeError);
         });
+
+        it('scripts a pairing the key server refuses, does not reach, or a type the system does not know', async () => {
+            const cases = [
+                ['3014F711A000000000000090', 'key-server', 'rejected'],
+                ['3014F711A000000000000091', 'unreachable', 'aborted'],
+                ['3014F711A000000000000092', 'unsupported', 'unsupported'],
+            ];
+            for (const [sgtin, refuse] of cases) {
+                sim.scriptInclusion('hmip', sgtin, {
+                    key: KEY,
+                    devices: hmipDescriptions(`0001D3C99C${sgtin.slice(-4)}`),
+                    refuse,
+                });
+            }
+            const before = sim.getInclusions('hmip').length;
+            await hmip('setInstallMode', [true, 60]);
+            await waitFor(() => sim.getInclusions('hmip').length === before + 3, {what: 'three refused requests'});
+            const results = Object.fromEntries(
+                sim
+                    .getInclusions('hmip')
+                    .slice(before)
+                    .map((entry) => [entry.sgtin, entry.result]),
+            );
+            for (const [sgtin, , result] of cases) {
+                assert.equal(results[sgtin], result);
+                assert.equal(sim.getDevice('hmip', `0001D3C99C${sgtin.slice(-4)}`), false);
+            }
+            // still in reach; with its own LOCAL key the key server is not asked, so only the
+            // unknown type stays refused
+            await hmip('setInstallModeWithWhitelist', [
+                true,
+                60,
+                cases.map(([sgtin]) => ({ADDRESS: sgtin, KEY_MODE: 'LOCAL', KEY})),
+            ]);
+            await waitFor(() => sim.getInclusions('hmip').length === before + 6, {what: 'the second round'});
+            const second = Object.fromEntries(
+                sim
+                    .getInclusions('hmip')
+                    .slice(before + 3)
+                    .map((entry) => [entry.sgtin, entry.result]),
+            );
+            assert.deepEqual(second, {
+                '3014F711A000000000000090': 'paired',
+                '3014F711A000000000000091': 'paired',
+                '3014F711A000000000000092': 'unsupported',
+            });
+            await hmip('setInstallMode', [false]);
+            sim.removeDevice('hmip', '0001D3C99C0090');
+            sim.removeDevice('hmip', '0001D3C99C0091');
+            sim.inclusionScripts.hmip.clear();
+            assert.throws(() => sim.scriptInclusion('hmip', SGTIN, {refuse: 'nope'}), TypeError);
+        });
+    });
+
+    describe('deferred deletes and abortDeleteDevice', () => {
+        it('defers the delete of an unreachable device until it is back, and aborts one on request', async () => {
+            for (const serial of ['DEL0000001', 'DEL0000002', 'DEL0000003']) {
+                sim.addDevice('rfd', switchDescriptions(serial));
+            }
+            sim.setReachable('rfd', 'DEL0000001', false);
+            sim.setReachable('rfd', 'DEL0000002', false);
+
+            // a reachable device goes at once, whatever the flags
+            assert.equal(await rfd('deleteDevice', ['DEL0000003', 4]), '');
+            assert.equal(sim.getDevice('rfd', 'DEL0000003'), false);
+
+            assert.equal(await rfd('deleteDevice', ['DEL0000001', 5]), '');
+            assert.equal(await rfd('deleteDevice', ['DEL0000002', 4]), '');
+            assert.notEqual(sim.getDevice('rfd', 'DEL0000001'), false);
+            assert.deepEqual(sim.getPendingDeletes('rfd'), [
+                {address: 'DEL0000001', flags: 5},
+                {address: 'DEL0000002', flags: 4},
+            ]);
+
+            assert.equal(await rfd('abortDeleteDevice', ['DEL0000002']), '');
+            assert.deepEqual(sim.getPendingDeletes('rfd'), [{address: 'DEL0000001', flags: 5}]);
+            // nothing to abort, a channel, an unknown address
+            assert.equal(await rfd('abortDeleteDevice', ['DEL0000002']), '');
+            assert.equal(await faultCode(rfd('abortDeleteDevice', ['DEL0000002:1'])), -1);
+            assert.equal(await faultCode(rfd('abortDeleteDevice', ['NOPE000001'])), -2);
+
+            sim.setReachable('rfd', 'DEL0000001', true);
+            assert.equal(sim.getDevice('rfd', 'DEL0000001'), false);
+            assert.deepEqual(sim.getPendingDeletes('rfd'), []);
+            sim.setReachable('rfd', 'DEL0000002', true);
+            assert.notEqual(sim.getDevice('rfd', 'DEL0000002'), false);
+
+            // without the defer flag an unreachable device goes at once, as before
+            sim.setReachable('rfd', 'DEL0000002', false);
+            assert.equal(await rfd('deleteDevice', ['DEL0000002', 2]), '');
+            assert.equal(sim.getDevice('rfd', 'DEL0000002'), false);
+            assert.deepEqual(sim.getPendingDeletes('hmip'), []);
+        });
+
+        it('aborts over XML-RPC on hmipserver too', async () => {
+            assert.equal(await hmip('abortDeleteDevice', [HMIP]), '');
+        });
     });
 
     describe('service message suppression (hmipserver)', () => {
@@ -464,6 +561,7 @@ describe('the calls homematic-manager makes (task 15)', () => {
         it('lets scriptKeyMismatch through', () => {
             const {SCENARIO_METHODS} = require('../lib/control.js');
             assert.ok(SCENARIO_METHODS.has('scriptKeyMismatch'));
+            assert.ok(SCENARIO_METHODS.has('getPendingDeletes'));
         });
     });
 });

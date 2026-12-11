@@ -258,7 +258,10 @@ sim.scriptInclusion('hmip', '3014F711A000000000000088', {
   key: '00112233445566778899AABBCCDDEEFF',
   devices: [hmipDevice],
 });
-sim.getInclusions('hmip'); // [{sgtin, result: 'paired' | 'declined' | 'ignored', ts}]
+// a pairing that fails for another reason: the key server refuses it ('key-server', result
+// 'rejected'), is not reached ('unreachable', 'aborted'), or the type is unknown ('unsupported')
+sim.scriptInclusion('hmip', '3014F711A000000000000089', {refuse: 'key-server', devices: [hmipDevice]});
+sim.getInclusions('hmip'); // [{sgtin, result: 'paired' | 'declined' | 'ignored' | 'rejected' | …, ts}]
 sim.getInstallWhitelist('hmip'); // the open install mode's [{ADDRESS, KEY_MODE, KEY}], [] without one
 ```
 
@@ -310,6 +313,7 @@ sim.getMissingParamsetDescriptions(); // [{iface, key, usedKey}]; empty: the fix
 sim.getCallbackLog(); // every call to a client: [{iface, client, method, sentAt, answeredAt, error}]
 sim.getTempKey('rfd'); // what setTempKey set
 sim.getInstallMode('rfd'); // seconds of install mode left
+sim.getPendingDeletes('rfd'); // deletes deferred with DELETE_FLAG_DEFER: [{address, flags}]
 sim.keyChanges; // every changeKey: [{iface, key, ts}]
 sim.firmwareListRefreshes; // every refreshDeployedDeviceFirmwareList: [{iface, ts}]
 sim.interfaceClocks; // every setInterfaceClock: [{iface, utc, offset, ts}]
@@ -729,6 +733,23 @@ key is another - nothing joins, no RPC client is told, `getInclusions` records i
 in reach - and is not admitted (`ignored`) when it is not on the list. Opened with `setInstallMode`,
 the device joins.
 
+`scriptInclusion`'s `refuse` scripts the other ways an HmIP pairing fails, each recorded with the
+result a client that reads hmipserver's log would see: `'key-server'` (`rejected` - the key server
+refuses the device, as it does for one still paired with another central unit), `'unreachable'`
+(`aborted` - the key server was not reached) and `'unsupported'` (`unsupported` - the system does
+not know the device type). The first two need the key server asked: a whitelist entry with the
+device's own `LOCAL` key pairs it anyway. Nothing joins, no RPC client is told, and the device stays
+in reach for the next install mode. The reasons are the ones hmipserver writes into its log; that
+the simulator records them in `getInclusions` instead is its model.
+
+`deleteDevice(address, flags)` with `DELETE_FLAG_DEFER` (4) does not remove an unreachable device
+(`setReachable(iface, address, false)`) at once: the delete waits until the device is reachable
+again (`setReachable(…, true)`), then it goes with `deleteDevices` as any other. `abortDeleteDevice(address)`
+cancels a waiting delete (an empty answer, also when nothing waits; a channel is `notSupported`, an
+unknown address `unknownInstance`); `getPendingDeletes(iface)` lists them. A reachable device goes at
+once whatever the flags, and so does an unreachable one without the flag. This is the simulator's
+model of the RPC specification's words, not a measurement.
+
 ## ReGa mock
 
 `rega: {port: 8181, ...}` starts an HTTP server that answers `POST /<name>.exe` as the CCU's
@@ -841,7 +862,7 @@ arguments. The answer is `{"result": ...}`; a fault is `400` with `faultCode` an
 unknown call `404`. `GET /ports` answers the ports. The calls: `addDevice`, `removeDevice`,
 `fireEvent`, `fireEvents`, `setValue` (the device reporting a value, as a behaviour script does),
 `setServiceMessage`, `scriptNewDevices`, `scriptKeyMismatch`, `scriptInclusion`, `getInclusions`,
-`getInstallWhitelist`, `dropConnection`, `stopInterface`, `startInterface`,
+`getInstallWhitelist`, `getPendingDeletes`, `dropConnection`, `stopInterface`, `startInterface`,
 `restartInterface`, `injectFault`, `clearFaults`, `setReachable`, `setLowBattery`, `setDutyCycle`,
 `setCarrierSense`, `offerFirmware`, `schedule`, `getDevice`, `getWriteLog`, `getConfigPending`,
 `getPoisonedChannels`, `getMissingParamsetDescriptions`, `getCallbackLog`, `getTempKey`,

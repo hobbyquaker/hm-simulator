@@ -51,6 +51,14 @@ async function scenario(): Promise<void> {
     const added: HmSim.DeviceDescription[] = sim.addDevice('rfd', device, channel);
     sim.addDevice('rfd', [device, channel]);
     sim.removeDevice('rfd', 'ABC0000001');
+    sim.deleteDevice('rfd', 'ABC0000001', 4);
+    sim.abortDeleteDevice('rfd', ['ABC0000001']);
+    const deferred: Array<{address: string; flags: number}> = sim.getPendingDeletes('rfd');
+    sim.scriptInclusion('hmip', '3014F711A000000000000001', {refuse: 'key-server'});
+    // @ts-expect-error refuse is one of three reasons
+    sim.scriptInclusion('hmip', '3014F711A000000000000001', {refuse: 'nope'});
+    const refused: 'rejected' | 'aborted' | 'unsupported' | 'paired' | 'declined' | 'ignored' =
+        sim.getInclusions('hmip')[0].result;
     const found: HmSim.DeviceDescription | false = sim.getDevice('rfd', 'ABC0000001:1');
     sim.scriptNewDevices('rfd', [device], 500);
     sim.scriptKeyMismatch('rfd', 'KEY0000001', {key: 'k', devices: [device, channel], delay: 10});
@@ -123,7 +131,23 @@ async function scenario(): Promise<void> {
     // @ts-expect-error clients is read-only
     sim.clients = {};
 
-    void [port, added, found, count, value, paramset, read, messages, results, log, pending, poisoned, missing];
+    void [
+        port,
+        added,
+        found,
+        count,
+        value,
+        paramset,
+        read,
+        messages,
+        results,
+        log,
+        pending,
+        poisoned,
+        missing,
+        deferred,
+        refused,
+    ];
     void [
         answered,
         tempKey,

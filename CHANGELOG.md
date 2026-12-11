@@ -3,6 +3,15 @@
 All notable changes of hm-simulator. The release workflow takes each version's section from here for the
 GitHub release notes.
 
+## Unreleased
+
+- `abortDeleteDevice(address)`, and `deleteDevice` with `DELETE_FLAG_DEFER` (4): an unreachable
+  device's delete waits until the device is reachable again, and can be cancelled meanwhile; the
+  scenario call `getPendingDeletes` lists the waiting ones (the simulator's model).
+- `scriptInclusion`'s option `refuse` scripts an HmIP pairing the key server refuses (`rejected`),
+  that does not reach the key server (`aborted`), or of a type the system does not know
+  (`unsupported`); `getInclusions` records the result.
+
 ## 1.5.1 — 2026-11-09
 
 - XML-RPC answers write their strings untyped, `<value>2.6.0</value>` instead of

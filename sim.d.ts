@@ -255,13 +255,18 @@ declare namespace HmSim {
         devices?: DeviceDescription[];
         /** milliseconds between the install mode and its request */
         delay?: number;
+        /** a pairing that fails: the key server refuses it, is not reached, or the type is unknown */
+        refuse?: '' | 'key-server' | 'unreachable' | 'unsupported';
     }
 
     /** One inclusion request of a scripted HmIP device. */
     interface Inclusion {
         sgtin: string;
-        /** joined; declined because the whitelist's LOCAL key is not its key; not on the whitelist */
-        result: 'paired' | 'declined' | 'ignored';
+        /**
+         * joined; declined because the whitelist's LOCAL key is not its key; not on the whitelist;
+         * or one of scriptInclusion()'s refusals
+         */
+        result: 'paired' | 'declined' | 'ignored' | 'rejected' | 'aborted' | 'unsupported';
         ts: number;
     }
 
@@ -389,6 +394,8 @@ declare class HmSim {
     inclusionScripts: Record<string, Map<string, Required<HmSim.InclusionScript> & {sgtin: string}>>;
     /** every inclusion request of a scripted device, per interface */
     inclusions: Record<string, HmSim.Inclusion[]>;
+    /** deferred deletes (deleteDevice with flag 4) waiting for their device, per interface and address */
+    pendingDeletes: Record<string, Map<string, number>>;
     /** the temporary key per interface, as setTempKey left it */
     tempKey: Record<string, string>;
     /** the log level per interface, as logLevel set it */
@@ -511,7 +518,12 @@ declare class HmSim {
     getLinkPeers(iface: string, params: unknown[]): string[];
     /** `getParamsetId(address, paramset)`: hmipserver's built id, or the BidCos device file's */
     getParamsetId(iface: string, params: [address: string, paramset?: string]): string;
+    /** with flag 4 (DELETE_FLAG_DEFER) an unreachable device waits until it is reachable again */
     deleteDevice(iface: string, address: string, flags?: number): '';
+    /** `abortDeleteDevice(address)`: cancels a deferred delete */
+    abortDeleteDevice(iface: string, params: [address: string]): '';
+    /** the deferred deletes still waiting for their device */
+    getPendingDeletes(iface: string): Array<{address: string; flags: number}>;
     replaceDevice(iface: string, oldAddress: string, newAddress: string): true;
     getKeyMismatchDevice(iface: string, params?: [reset?: boolean]): string;
     suppressServiceMessages(
