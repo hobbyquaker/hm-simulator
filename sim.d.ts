@@ -520,6 +520,8 @@ declare class HmSim {
     getParamsetId(iface: string, params: [address: string, paramset?: string]): string;
     /** with flag 4 (DELETE_FLAG_DEFER) an unreachable device waits until it is reachable again */
     deleteDevice(iface: string, address: string, flags?: number): '';
+    /** `searchDevices()`: BidCos-Wired's bus search, the scripted new devices join; how many */
+    searchDevices(iface: string): number;
     /** `abortDeleteDevice(address)`: cancels a deferred delete */
     abortDeleteDevice(iface: string, params: [address: string]): '';
     /** the deferred deletes still waiting for their device */

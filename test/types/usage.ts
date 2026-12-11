@@ -53,6 +53,7 @@ async function scenario(): Promise<void> {
     sim.removeDevice('rfd', 'ABC0000001');
     sim.deleteDevice('rfd', 'ABC0000001', 4);
     sim.abortDeleteDevice('rfd', ['ABC0000001']);
+    const searched: number = sim.searchDevices('wired');
     const deferred: Array<{address: string; flags: number}> = sim.getPendingDeletes('rfd');
     sim.scriptInclusion('hmip', '3014F711A000000000000001', {refuse: 'key-server'});
     // @ts-expect-error refuse is one of three reasons

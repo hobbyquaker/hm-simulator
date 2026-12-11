@@ -8,6 +8,8 @@ GitHub release notes.
 - `abortDeleteDevice(address)`, and `deleteDevice` with `DELETE_FLAG_DEFER` (4): an unreachable
   device's delete waits until the device is reachable again, and can be cancelled meanwhile; the
   scenario call `getPendingDeletes` lists the waiting ones (the simulator's model).
+- `searchDevices()` on BidCos-Wired: the devices of `scriptNewDevices` join at once, the answer
+  counts them (the simulator's model).
 - `scriptInclusion`'s option `refuse` scripts an HmIP pairing the key server refuses (`rejected`),
   that does not reach the key server (`aborted`), or of a type the system does not know
   (`unsupported`); `getInclusions` records the result.

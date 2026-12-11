@@ -750,6 +750,10 @@ unknown address `unknownInstance`); `getPendingDeletes(iface)` lists them. A rea
 once whatever the flags, and so does an unreachable one without the flag. This is the simulator's
 model of the RPC specification's words, not a measurement.
 
+`searchDevices()` (BidCos-Wired only; the others answer the unknown-method fault) searches the bus:
+the devices of `scriptNewDevices('wired', …)` join at once with `newDevices`, and the answer is how
+many devices joined (0 without a script). The simulator's model.
+
 ## ReGa mock
 
 `rega: {port: 8181, ...}` starts an HTTP server that answers `POST /<name>.exe` as the CCU's

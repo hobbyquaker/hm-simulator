@@ -355,6 +355,17 @@ describe('the calls homematic-manager makes (task 15)', () => {
             assert.deepEqual(sim.getPendingDeletes('hmip'), []);
         });
 
+        it('searches the wired bus: the scripted devices join, the answer counts them', async () => {
+            const bus = switchDescriptions('WIR0000001');
+            assert.equal(await wired('searchDevices', []), 0);
+            sim.scriptNewDevices('wired', bus);
+            assert.equal(await wired('searchDevices', []), 1);
+            assert.notEqual(sim.getDevice('wired', 'WIR0000001'), false);
+            assert.equal(await wired('searchDevices', []), 0);
+            assert.equal(await faultCode(rfd('searchDevices', [])), -1);
+            sim.removeDevice('wired', 'WIR0000001');
+        });
+
         it('aborts over XML-RPC on hmipserver too', async () => {
             assert.equal(await hmip('abortDeleteDevice', [HMIP]), '');
         });
