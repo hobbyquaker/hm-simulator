@@ -458,15 +458,16 @@ CCU3; when rfd deletes and creates the team devices is the simulator's model.
 loads the historical lists `data/devices-rfd.json` (only the CCU's own `HM-RCV-50`, firmware
 2.27.8, `BidCoS-RF:0..50`) and `data/devices-hmip.json` (six HmIP devices of 2017: HMIP-eTRV,
 HMIP-PS, HMIP-SWDO, HMIP-WTH, HmIP-SMI and a radio module). Without `paramsetDescriptions` both use
-`data/paramset-descriptions.json` (1855 descriptions). These stay as they are for compatibility;
+`data/paramset-descriptions.json` (1890 descriptions). These stay as they are for compatibility;
 **tests should use a fixture**:
 
-| File                             | What                                                                                                                                                                              |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data/fixtures/lab-2026-09.json` | real devices of four test systems with the descriptions of their exact firmware, links and radio modules - the recommended one                                                    |
-| `data/fixtures/devices.json`     | generated from node-red-contrib-ccu's `paramsets.json`: real descriptions, synthesised channel indexes - HmIP-PDT, HmIPW-DRS8, HmIPW-DRI16, HmIPW-DRAP, HM-LC-Sw1-Pl, HM-CC-RT-DN |
-| `data/fixtures/hmip-wired.json`  | an HmIP-Wired distribution board: HmIPW-DRBL4, HmIPW-DRI32, HmIPW-DRI16, HmIPW-WRC6, links to the DRBL4 with the LINK paramsets the WebUI writes                                  |
-| `data/fixtures/lab-devices.json` | a real `listDevices` of two CCUs on firmware 3.89.8 (2026-09-05), no descriptions of its own - pass the ones of `devices.json` or the bundled set alongside                       |
+| File                                 | What                                                                                                                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/fixtures/lab-2026-09.json`     | real devices of four test systems with the descriptions of their exact firmware, links and radio modules - the recommended one                                                    |
+| `data/fixtures/devices.json`         | generated from node-red-contrib-ccu's `paramsets.json`: real descriptions, synthesised channel indexes - HmIP-PDT, HmIPW-DRS8, HmIPW-DRI16, HmIPW-DRAP, HM-LC-Sw1-Pl, HM-CC-RT-DN |
+| `data/fixtures/hmip-wired.json`      | an HmIP-Wired distribution board: HmIPW-DRBL4, HmIPW-DRI32, HmIPW-DRI16, HmIPW-WRC6, links to the DRBL4 with the LINK paramsets the WebUI writes                                  |
+| `data/fixtures/universal-light.json` | the `UNIVERSAL_LIGHT_RECEIVER` devices HmIP-RGBW and HmIP-DRG-DALI with hmipserver's descriptions                                                                                 |
+| `data/fixtures/lab-devices.json`     | a real `listDevices` of two CCUs on firmware 3.89.8 (2026-09-05), no descriptions of its own - pass the ones of `devices.json` or the bundled set alongside                       |
 
 **`data/fixtures/lab-2026-09.json`**: four test systems (openccu-lite, the interface processes of
 OpenCCU 3.89.11) dumped with `tools/dump-ccu.js` on 2026-09-29 and merged - `listDevices`, the
@@ -522,6 +523,18 @@ one writes 1 (changed in June 2026), so a CCU keeps links of both kinds.
 Pass the four properties (`devices`, `paramsetDescriptions`, `links`, `paramsets`) to the
 constructor, or the file to `--devices`. `tools/fixture-hmip-wired.js` builds it from a pydevccu
 package and an OpenCCU-Base checkout.
+
+**`data/fixtures/universal-light.json`**: the two HmIP devices with `UNIVERSAL_LIGHT_RECEIVER`
+channels - an LED controller HmIP-RGBW (firmware 1.0.52; channel 0, the receivers 1 to 4, the week
+profile 5) and a DALI gateway HmIP-DRG-DALI (1.4.8; channel 0, the receivers 1 to 48 - 1 to 32 the
+DALI devices, 33 to 48 the DALI groups - and the week profile 49), with hmipserver's descriptions as
+[pydevccu](https://github.com/danielperna84/pydevccu) (MIT) recorded them; they are in the bundled
+descriptions as well. The simulator keeps one description per channel type, the first channel's:
+the RGBW's channels 2 to 4 start with `UNIVERSAL_LIGHT_MAX_CAPABILITIES` `INACTIVE` as on the device
+(seeded in `paramsets`), and the DALI group channels carry the 16 `DALI_*` device parameters the
+real ones lack. pydevccu recorded no description of the RGBW's own `SERVICE` paramset (it answers
+`''`). Pass `devices`, `paramsetDescriptions` and `paramsets` to the constructor, or the file to
+`--devices`. `tools/fixture-universal-light.js` builds it from a pydevccu package.
 
 **How descriptions are found.** A description is looked up by
 `<interface>/<type>/<firmware>/<version>/<channel type>/<paramset>`, and a device reports the

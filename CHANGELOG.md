@@ -19,6 +19,9 @@ GitHub release notes.
 - A parameter's `SPECIAL` value outside `MIN`..`MAX` - a BidCos time's `NOT_USED` 111600 with
   `MAX` 108000 - is accepted by `putParamset` and `setValue` and not clamped by rfd's MASTER mode,
   as rfd does (measured on an HM-LC-Sw1-Pl-2's link); it was refused as out of range.
+- `data/fixtures/universal-light.json`: an HmIP-RGBW (1.0.52) and an HmIP-DRG-DALI (1.4.8) with
+  their `UNIVERSAL_LIGHT_RECEIVER` and `UNIVERSAL_LIGHT_WEEK_PROFILE` channels, hmipserver's
+  descriptions as pydevccu recorded them; the descriptions are in the bundled set as well.
 
 ## 1.6.0 — 2026-12-13
 
