@@ -3,7 +3,7 @@
 All notable changes of hm-simulator. The release workflow takes each version's section from here for the
 GitHub release notes.
 
-## Unreleased
+## 1.6.0 — 2026-12-13
 
 - The option `deviceLogic` (also per interface, and `--device-logic`): the devices act on their
   own. Direct links run: a key press (`PRESS_SHORT`, `PRESS_LONG`, ... on a key or a virtual key,
