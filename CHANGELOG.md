@@ -3,7 +3,7 @@
 All notable changes of hm-simulator. The release workflow takes each version's section from here for the
 GitHub release notes.
 
-## Unreleased
+## 1.7.0 — 2026-12-13
 
 - VirtualDevices answers `getParamsetDescription` and `getParamset` of an address it does not know,
   and `getParamsetDescription` of a paramset a known channel does not list, with an empty struct
