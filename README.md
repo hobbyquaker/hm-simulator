@@ -756,11 +756,17 @@ The default table is **hmipserver's**, because that is the one an application ha
 | `unknownParameter`           | -5   | Unknown Parameter for value key | the paramset has no such parameter                                                                                      |
 | `readOnly`                   | -5   | Invalid parameter or value      | `OPERATIONS & 2` is not set                                                                                             |
 | `typeError`                  | -5   | Invalid parameter or value      | value does not fit the parameter's `TYPE`                                                                               |
-| `outOfRange`                 | -5   | Invalid parameter or value      | ENUM value not in `VALUE_LIST`                                                                                          |
+| `outOfRange`                 | -5   | Invalid parameter or value      | ENUM value not in `VALUE_LIST`; a number outside `MIN`..`MAX` unless it is one of the parameter's `SPECIAL` values      |
 | `invalidValue`               | -5   | Invalid parameter or value      | the stored channel configuration cannot be transferred                                                                  |
 | `notSupported`               | -1   | Generic error                   | a method this interface does not implement                                                                              |
 | `notReachable`               | -1   | Generic error (UNREACH)         | a sleeping battery device                                                                                               |
 | `invalidArguments`           | -321 | Invalid arguments               | wrong number of arguments; hmipserver really answers a Java exception message here                                      |
+
+A parameter's `SPECIAL` value is valid wherever it lies: a BidCos time's `NOT_USED` (111600 with
+`MAX` 108000) is how every WebUI link write stores "not used", and rfd 3.89.x takes it, reads it back
+unchanged and raises no `CONFIG_PENDING` (measured on an HM-LC-Sw1-Pl-2's link). The simulator takes
+it in `putParamset` and `setValue`, and rfd's MASTER mode does not clamp it (until 1.6.0 it was
+`outOfRange`).
 
 Over XML-RPC a fault is an XML-RPC fault, over BIN-RPC a message of type `0xff` with a
 `faultCode`/`faultString` struct. rfd's table is exported as `BIDCOS_FAULTS` and differs in more

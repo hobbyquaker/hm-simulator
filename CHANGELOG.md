@@ -16,6 +16,9 @@ GitHub release notes.
 - With `deviceLogic`, a virtual actuator channel's output is recomputed only when a level really
   changes: writing the level a channel already has - to apply a changed rule, say - leaves the
   output as it is, as measured on an HmIPW-DRS8. It was recomputed at every write.
+- A parameter's `SPECIAL` value outside `MIN`..`MAX` - a BidCos time's `NOT_USED` 111600 with
+  `MAX` 108000 - is accepted by `putParamset` and `setValue` and not clamped by rfd's MASTER mode,
+  as rfd does (measured on an HM-LC-Sw1-Pl-2's link); it was refused as out of range.
 
 ## 1.6.0 — 2026-12-13
 
