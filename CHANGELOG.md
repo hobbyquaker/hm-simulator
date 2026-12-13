@@ -9,6 +9,10 @@ GitHub release notes.
   and `getParamsetDescription` of a paramset a known channel does not list, with an empty struct
   `{}`, as measured on openccu-lite 2.3.0; it answered the unknown-instance and unknown-paramset
   faults. rfd, hs485d and hmipserver keep the faults.
+- VirtualDevices sends a channel's `CHILDREN` as the empty string, not an empty array, in
+  `listDevices`, `getDeviceDescription` and `newDevices`, as measured on openccu-lite 2.3.0; a
+  group's own `CHILDREN` stays an array, and so do the other interfaces'. A client that decodes
+  `CHILDREN` strictly as an array must take a string as well - the real VirtualDevices sends one.
 
 ## 1.6.0 — 2026-12-13
 

@@ -225,6 +225,61 @@ describe('VirtualDevices: an unknown address', () => {
     });
 });
 
+describe("VirtualDevices: a channel's CHILDREN", () => {
+    let sim;
+    let ports;
+
+    before(async () => {
+        ({sim, ports} = await startSim({
+            devices: copy(lab.devices),
+            paramsetDescriptions: lab.paramsetDescriptions,
+            config: {virtualListenPort: 0},
+        }));
+        sim.addDevice('virtual', ...heatingGroup('INT0000001'));
+    });
+    after(() => sim.close());
+
+    // measured on openccu-lite 2.3.0: a channel's CHILDREN is an empty value, the group's an array
+    it("listDevices sends a channel's CHILDREN as an empty string, the group's as an array", async () => {
+        const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+        const list = await call('listDevices', []);
+        const group = list.find((device) => device.ADDRESS === 'INT0000001');
+        assert.deepEqual(group.CHILDREN.length, 7);
+        const channels = list.filter((device) => device.PARENT === 'INT0000001');
+        assert.equal(channels.length, 7);
+        for (const channel of channels) {
+            assert.equal(channel.CHILDREN, '', channel.ADDRESS);
+        }
+    });
+
+    it('getDeviceDescription of a channel sends CHILDREN as an empty string', async () => {
+        const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+        assert.equal((await call('getDeviceDescription', ['INT0000001:3'])).CHILDREN, '');
+        assert.ok(Array.isArray((await call('getDeviceDescription', ['INT0000001'])).CHILDREN));
+    });
+
+    it('newDevices to a client sends the channels the same way', () => {
+        const sent = [];
+        const original = sim.tellClientsParams;
+        sim.tellClientsParams = (iface, method, params) => sent.push({iface, method, params});
+        try {
+            sim.addDevice('virtual', ...heatingGroup('INT0000002'));
+        } finally {
+            sim.tellClientsParams = original;
+        }
+        const added = sent.find((entry) => entry.method === 'newDevices').params[0];
+        assert.ok(Array.isArray(added.find((device) => device.ADDRESS === 'INT0000002').CHILDREN));
+        assert.ok(added.filter((device) => device.PARENT).every((device) => device.CHILDREN === ''));
+    });
+
+    it('leaves the stored description and the other interfaces alone', async () => {
+        assert.equal(sim.getDeviceDescription('virtual', 'INT0000001:3').CHILDREN, undefined);
+        const hmip = xmlrpcCall(ports.hmip);
+        const channel = (await hmip('listDevices', [])).find((device) => device.PARENT);
+        assert.ok(Array.isArray(channel.CHILDREN));
+    });
+});
+
 describe('config pending from a test', () => {
     let sim;
     let ports;
