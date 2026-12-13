@@ -127,10 +127,8 @@ describe('the lab fixture', () => {
             'PRE_HUMIDITY_LIMITER',
             'STATE',
         ]);
-        await assert.rejects(
-            call('getParamsetDescription', ['INT0000001:6', 'MASTER']),
-            (error) => error.faultCode === -3,
-        );
+        // VirtualDevices answers a paramset the channel does not list with an empty struct (measured)
+        assert.deepEqual(await call('getParamsetDescription', ['INT0000001:6', 'MASTER']), {});
     });
 });
 
@@ -201,6 +199,29 @@ describe('VirtualDevices: an unknown address', () => {
         const first = sim.getDeviceDescription('virtual', 'INT9999999');
         first.TYPE = 'changed';
         assert.equal(sim.getDeviceDescription('virtual', 'INT9999999').TYPE, '');
+    });
+
+    // measured on openccu-lite 2.3.0: an empty struct, not a fault
+    for (const address of ['INT9999999', 'INT9999999:3', 'INT0000001:7']) {
+        it(`answers getParamsetDescription and getParamset of ${address} with an empty struct`, async () => {
+            const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+            assert.deepEqual(await call('getParamsetDescription', [address, 'MASTER']), {});
+            assert.deepEqual(await call('getParamsetDescription', [address, 'VALUES']), {});
+            assert.deepEqual(await call('getParamset', [address, 'VALUES']), {});
+            assert.deepEqual(await call('getParamset', [address, 'MASTER']), {});
+        });
+    }
+
+    it('answers getParamsetDescription of a paramset the channel does not list with an empty struct', async () => {
+        const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+        assert.deepEqual(await call('getParamsetDescription', ['INT0000001:6', 'MASTER']), {});
+        assert.ok(Object.keys(await call('getParamsetDescription', ['INT0000001:6', 'VALUES'])).length > 0);
+    });
+
+    it('keeps the paramset faults on hmipserver', async () => {
+        const hmip = xmlrpcCall(ports.hmip);
+        await assert.rejects(hmip('getParamsetDescription', ['INT9999999', 'MASTER']), (e) => e.faultCode === -2);
+        await assert.rejects(hmip('getParamset', ['INT9999999', 'VALUES']), (e) => e.faultCode === -2);
     });
 });
 

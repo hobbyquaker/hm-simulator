@@ -786,6 +786,10 @@ field present and empty (`ADDRESS` `""`, `TYPE` `""`, `VERSION` 0, `FLAGS` 0, `C
 `PARAMSETS` and `TEAM_CHANNELS` empty strings), not a fault; measured for `HmIP-HEATING` groups on
 openccu-lite 2.3.0 and for `HM-CC-VG-1` groups on a CCU3 3.89.14. The simulator answers the same
 (until 1.5.1 the fault). A client tells it apart from a real description by its empty `ADDRESS`.
+`getParamsetDescription` and `getParamset` of an unknown address answer an **empty struct** `{}` on
+VirtualDevices, and so does `getParamsetDescription` of a paramset a known channel does not list
+(e.g. `MASTER` on a 2.0.0 heating group's channel 6); measured on openccu-lite 2.3.0. The simulator
+answers the same (until 1.6.0 the faults).
 
 `getParamsetDescription` of a paramset the channel does not have: hmipserver answers `-3 Unknown
 Paramset: <name>`; rfd answers `-3 Unknown paramset` on a channel without a `LINK` paramset and the

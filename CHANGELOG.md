@@ -3,6 +3,13 @@
 All notable changes of hm-simulator. The release workflow takes each version's section from here for the
 GitHub release notes.
 
+## Unreleased
+
+- VirtualDevices answers `getParamsetDescription` and `getParamset` of an address it does not know,
+  and `getParamsetDescription` of a paramset a known channel does not list, with an empty struct
+  `{}`, as measured on openccu-lite 2.3.0; it answered the unknown-instance and unknown-paramset
+  faults. rfd, hs485d and hmipserver keep the faults.
+
 ## 1.6.0 — 2026-12-13
 
 - The option `deviceLogic` (also per interface, and `--device-logic`): the devices act on their
