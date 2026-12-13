@@ -139,3 +139,84 @@ describe('tools/paramset-ids.js', () => {
         });
     });
 });
+
+/** A BidCos-Wired actuator as hs485d lists it: inputs :1, :2 (KEY), outputs from :3. */
+function wiredActuator(address, type, version, outputType, outputs) {
+    const channel = (index, channelType, paramsets) => ({
+        ADDRESS: `${address}:${index}`,
+        TYPE: channelType,
+        PARENT: address,
+        PARENT_TYPE: type,
+        INDEX: index,
+        VERSION: version,
+        PARAMSETS: paramsets,
+    });
+    const channels = [
+        channel(0, 'MAINTENANCE', ['MASTER', 'VALUES']),
+        channel(1, 'KEY', ['MASTER', 'VALUES', 'LINK']),
+        channel(2, 'KEY', ['MASTER', 'VALUES', 'LINK']),
+    ];
+    for (let index = 3; index < 3 + outputs; index++) {
+        channels.push(channel(index, outputType, ['MASTER', 'VALUES', 'LINK']));
+    }
+    return [
+        {
+            ADDRESS: address,
+            TYPE: type,
+            VERSION: version,
+            PARAMSETS: ['MASTER'],
+            CHILDREN: channels.map((entry) => entry.ADDRESS),
+        },
+        ...channels,
+    ];
+}
+
+/** hs485d's ids for the wired actuators, measured on an HMW-LC-Sw2-DR (3.89.11, 2026-11-21 and 2026-12-13). */
+describe('getParamsetId on BidCos-Wired actuators', () => {
+    let context;
+    let wired;
+
+    before(async () => {
+        const devices = copy(lab.devices);
+        devices.wired.devices.push(
+            ...wiredActuator('WEQ0000001', 'HMW-LC-Sw2-DR', 12, 'SWITCH', 2),
+            ...wiredActuator('WEQ0000002', 'HMW-LC-Dim1L-DR', 11, 'DIMMER', 1),
+            ...wiredActuator('WEQ0000003', 'HMW-LC-Bl1-DR', 14, 'BLIND', 1),
+        );
+        context = await startSim({devices, config: {wiredListenPort: 0}});
+        wired = binrpcCall(context.ports.wired);
+    });
+    after(() => {
+        wired.close();
+        context.sim.close();
+    });
+
+    it('answers what hs485d answers on an HMW-LC-Sw2-DR (measured)', async () => {
+        const A = 'WEQ0000001';
+        assert.equal(await wired('getParamsetId', [A, 'MASTER']), 'HMW-LC-Sw2-DR_dev_master');
+        assert.equal(await wired('getParamsetId', [`${A}:0`, 'MASTER']), 'maint_ch_master');
+        assert.equal(await wired('getParamsetId', [`${A}:0`, 'VALUES']), 'maint_ch_values');
+        assert.equal(await wired('getParamsetId', [`${A}:1`, 'MASTER']), 'hmw_input_ch_master');
+        assert.equal(await wired('getParamsetId', [`${A}:1`, 'VALUES']), 'hmw_input_ch_values');
+        assert.equal(await wired('getParamsetId', [`${A}:1`, 'LINK']), 'hmw_input_ch_link');
+        assert.equal(await wired('getParamsetId', [`${A}:3`, 'MASTER']), 'hmw_switch_ch_master');
+        assert.equal(await wired('getParamsetId', [`${A}:3`, 'VALUES']), 'hmw_switch_ch_values');
+        assert.equal(await wired('getParamsetId', [`${A}:4`, 'LINK']), 'hmw_switch_ch_link');
+        // another key on a channel with LINK is a peer address
+        assert.equal(await wired('getParamsetId', [`${A}:3`, `${A}:1`]), 'hmw_switch_ch_link');
+        assert.equal(await wired('getParamsetId', [`${A}:3`, 'NOSUCH']), 'hmw_switch_ch_link');
+        for (const params of [
+            [A, 'LINK'],
+            [`${A}:0`, 'LINK'],
+        ]) {
+            assert.equal((await wired('getParamsetId', params)).faultCode, -3, params.join(' '));
+        }
+    });
+
+    it('answers the device file ids of the dimmer and the blind actuator', async () => {
+        assert.equal(await wired('getParamsetId', ['WEQ0000002:3', 'LINK']), 'hmw_dimmer_ch_link');
+        assert.equal(await wired('getParamsetId', ['WEQ0000002:1', 'LINK']), 'hmw_input_ch_link');
+        assert.equal(await wired('getParamsetId', ['WEQ0000003:3', 'LINK']), 'hmw_blind_ch_link');
+        assert.equal(await wired('getParamsetId', ['WEQ0000002', 'MASTER']), 'HMW-LC-Dim1L-DR_dev_master');
+    });
+});
