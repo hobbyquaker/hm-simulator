@@ -15,7 +15,7 @@ function rawCall(port, method, params = '') {
             (response) => {
                 const chunks = [];
                 response.on('data', (chunk) => chunks.push(chunk));
-                response.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+                response.on('end', () => resolve(Buffer.concat(chunks).toString('latin1')));
             },
         );
         request.on('error', reject);
@@ -23,8 +23,11 @@ function rawCall(port, method, params = '') {
     });
 }
 
+/** hmipserver's answer, and rfd's (XmlRpc++), as measured byte for byte on 3.89.14 */
 const answer = (value) =>
-    `<?xml version="1.0"?><methodResponse><params><param><value>${value}</value></param></params></methodResponse>`;
+    `<?xml version='1.0' encoding='ISO-8859-1'?><methodResponse><params><param><value>${value}</value></param></params></methodResponse>`;
+const rfdAnswer = (value) =>
+    `<?xml version="1.0" encoding="iso-8859-1"?>\n<methodResponse><params><param>\n\t<value>${value}</value>\n</param></params></methodResponse>\n`;
 const param = (value) => `<param><value>${value}</value></param>`;
 
 describe('XML-RPC answers carry their strings untyped, as rfd, hs485d and hmipserver send them', () => {
@@ -38,7 +41,7 @@ describe('XML-RPC answers carry their strings untyped, as rfd, hs485d and hmipse
     after(() => sim.close());
 
     it('getVersion is a bare <value> on rfd and hmipserver (the bytes a discovery matches)', async () => {
-        assert.equal(await rawCall(ports.rfd, 'getVersion'), answer('2.6.0'));
+        assert.equal(await rawCall(ports.rfd, 'getVersion'), rfdAnswer('2.6.0'));
         assert.equal(await rawCall(ports.hmip, 'getVersion'), answer('3.89.11.20260919'));
         assert.match(await rawCall(ports.hmip, 'getVersion'), /<value>[.\d]+<\/value>/);
         // a client decodes it as the string it was
@@ -52,7 +55,7 @@ describe('XML-RPC answers carry their strings untyped, as rfd, hs485d and hmipse
             xml,
             /<name>CHILDREN<\/name><value><array><data><value>ABC0000001:0<\/value><value>ABC0000001:1<\/value><\/data><\/array><\/value>/,
         );
-        assert.match(xml, /<name>RF_ADDRESS<\/name><value><int>1234567<\/int><\/value>/);
+        assert.match(xml, /<name>RF_ADDRESS<\/name><value><i4>1234567<\/i4><\/value>/);
         assert.doesNotMatch(xml, /<string>/);
     });
 
@@ -61,7 +64,7 @@ describe('XML-RPC answers carry their strings untyped, as rfd, hs485d and hmipse
         const fault = await rawCall(ports.rfd, 'nosuchMethod');
         assert.match(
             fault,
-            /<fault><value><struct><member><name>faultCode<\/name><value><int>-1<\/int><\/value><\/member><member><name>faultString<\/name><value>[^<]+<\/value><\/member><\/struct><\/value><\/fault>/,
+            /<fault>\n\t<value><struct><member><name>faultCode<\/name><value><i4>-1<\/i4><\/value><\/member><member><name>faultString<\/name><value>[^<]+<\/value><\/member><\/struct><\/value>\n<\/fault>/,
         );
         assert.doesNotMatch(fault, /<string>/);
     });

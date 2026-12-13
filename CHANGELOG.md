@@ -22,6 +22,18 @@ GitHub release notes.
 - `data/fixtures/universal-light.json`: an HmIP-RGBW (1.0.52) and an HmIP-DRG-DALI (1.4.8) with
   their `UNIVERSAL_LIGHT_RECEIVER` and `UNIVERSAL_LIGHT_WEEK_PROFILE` channels, hmipserver's
   descriptions as pydevccu recorded them; the descriptions are in the bundled set as well.
+- The XML-RPC answers carry the bytes the interface processes send, measured on firmware 3.89.14
+  and 3.89.11 (`interfaces.<iface>.xmlrpcStyle`): ISO-8859-1 declared in the prolog, integers as
+  `<i4>`; hmipserver's and VirtualDevices' one-line answer with only a length header, rfd's and
+  hs485d's XmlRpc++ layout with its `Server` and `Content-Type` headers. A client that reads the
+  answers as UTF-8 whatever the prolog says now sees non-ASCII text the way it would on a CCU
+  (homematic-xmlrpc's client wants `responseEncoding: 'latin1'`).
+- hmipserver and VirtualDevices answer a method they do not have with an empty 200
+  (`interfaces.<iface>.unknownMethodAnswer`), not a fault; rfd and hs485d name the method in
+  their fault (`-1 getVersion: unknown method name`), over BIN-RPC as well.
+- hs485d has no `getVersion`; VirtualDevices answers it with `UNDEFINED`.
+- `xmlrpcStyle: 'plain'` and `unknownMethodAnswer: 'fault'` give the answers of 1.6.0 and before,
+  for a test that relies on them.
 
 ## 1.6.0 — 2026-12-13
 

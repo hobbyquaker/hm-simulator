@@ -22,13 +22,18 @@ function descriptionsWithServiceFlags() {
 
 /**
  * The fault code of a call: a BIN-RPC client resolves with the fault struct, an XML-RPC client
- * rejects with it; `undefined` when the call succeeded.
+ * rejects with it; `undefined` when the call succeeded. `'empty'`: the empty 200 hmipserver and
+ * VirtualDevices answer a method they do not have with (homematic-xmlrpc's client rejects it as an
+ * invalid message).
  */
 async function faultCode(call) {
     try {
         const result = await call;
         return result && typeof result === 'object' ? result.faultCode : undefined;
     } catch (error) {
+        if (error.faultCode === undefined && error.message === 'Invalid XML-RPC message') {
+            return 'empty';
+        }
         return error.faultCode;
     }
 }
@@ -162,7 +167,7 @@ describe('the calls homematic-manager makes (task 15)', () => {
         });
 
         it('has no addDevice on hmipserver, and wants a serial', async () => {
-            assert.equal(await faultCode(hmip('addDevice', ['X'])), -1);
+            assert.equal(await faultCode(hmip('addDevice', ['X'])), 'empty');
             assert.throws(() => sim.scriptKeyMismatch('rfd', ''), TypeError);
         });
     });
@@ -446,7 +451,7 @@ describe('the calls homematic-manager makes (task 15)', () => {
             assert.equal(await hmip('getMetadata', ['UNKNOWN', 'other']), '');
             assert.equal(await hmip('setMetadata', [`${HMIP}:1`, 'channelMode', 'blind']), '');
             assert.equal(await hmip('getMetadata', [`${HMIP}:1`, 'channelMode']), 'blind');
-            assert.equal(await faultCode(hmip('getAllMetadata', [`${HMIP}:1`])), -1);
+            assert.equal(await faultCode(hmip('getAllMetadata', [`${HMIP}:1`])), 'empty');
         });
 
         it('faults on rfd for a key that is not set, and knows only its own addresses', async () => {
@@ -460,7 +465,7 @@ describe('the calls homematic-manager makes (task 15)', () => {
         });
 
         it('is not on VirtualDevices', async () => {
-            assert.equal(await faultCode(virtual('getMetadata', ['X', 'k'])), -1);
+            assert.equal(await faultCode(virtual('getMetadata', ['X', 'k'])), 'empty');
         });
     });
 
@@ -487,7 +492,8 @@ describe('the calls homematic-manager makes (task 15)', () => {
         it('answers the measured versions, and the configured one', async () => {
             assert.equal(await rfd('getVersion', []), '2.6.0');
             assert.equal(await hmip('getVersion', []), '3.89.11.20260919');
-            assert.equal(await faultCode(virtual('getVersion', [])), -1);
+            // measured on 3.89.11 and 3.89.14: VirtualDevices answers UNDEFINED, hs485d has no getVersion
+            assert.equal(await virtual('getVersion', []), 'UNDEFINED');
             const {sim: other} = await startSim({interfaces: {rfd: {version: '1.2.3'}}});
             try {
                 assert.equal(await xmlrpcCall(other.ports.rfd)('getVersion', []), '1.2.3');
@@ -502,7 +508,7 @@ describe('the calls homematic-manager makes (task 15)', () => {
             const {sim: other} = await startSim({interfaces: {rfd: {lgwStatus: status}}});
             try {
                 assert.deepEqual(await xmlrpcCall(other.ports.rfd)('getLGWStatus', []), status);
-                assert.equal(await faultCode(xmlrpcCall(other.ports.hmip)('getLGWStatus', [])), -1);
+                assert.equal(await faultCode(xmlrpcCall(other.ports.hmip)('getLGWStatus', [])), 'empty');
             } finally {
                 other.close();
             }

@@ -182,7 +182,8 @@ more talkative restarts, see [Interface processes misbehaving](#interface-proces
 
 Strings: an XML-RPC request declared ISO-8859-1 (in the XML declaration or the Content-Type
 header), as the interface processes speak it, is read as such, anything else as UTF-8; answers are
-UTF-8. BIN-RPC strings go out as ISO-8859-1, as rfd sends them. An XML-RPC answer writes every
+ISO-8859-1 as the processes send them (see [On the wire](#on-the-wire); UTF-8 with `xmlrpcStyle:
+'plain'`). BIN-RPC strings go out as ISO-8859-1, as rfd sends them. An XML-RPC answer writes every
 string untyped, as a bare `<value>2.6.0</value>` without `<string>` - in results, structs, arrays
 and fault strings, as rfd, hs485d and hmipserver did on firmware 3.89.11 (measured); a client
 decodes it the same, a check that matches the bytes sees what a CCU sends.
@@ -222,26 +223,28 @@ decodes it the same, a check that matches the bytes sees what a CCU sends.
 
 **Per interface** (`interfaces: {hmip: {...}, rfd: {...}}`):
 
-| option                         | default                                                                        |                                                                                                                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configPendingMode`            | `'hmip'` for `hmip`, `'bidcos'` for `rfd` and `wired`, `'strict'` for the rest | what a MASTER write does, see [CONFIG_PENDING](#config_pending)                                                                                                                                               |
-| `configPendingOnWrite`         | `false`                                                                        | raise `CONFIG_PENDING` for _every_ accepted MASTER write (implied by `'bidcos'` for every write that changes something)                                                                                       |
-| `configPendingDelay`           | `0`                                                                            | milliseconds after which a non-sticky `CONFIG_PENDING` clears itself: the device taking the configuration (measured: 160-180 s on a thermostat that transmits regularly, "until the door opens" on a contact) |
-| `serviceMessagesEmptyAsString` | `false`                                                                        | answer `getServiceMessages` with `''` instead of `[]` when nothing is pending, which is what rfd really does                                                                                                  |
-| `protocols`                    | `['binrpc', 'xmlrpc']` for `rfd` and `wired`                                   | what the port of a BidCos interface answers                                                                                                                                                                   |
-| `listenerModel`                | `'isolated'`                                                                   | `'measured'`: what the interface processes do with a callback server that hangs, see [below](#a-callback-server-that-hangs)                                                                                   |
-| `deliveryTimeout`              | `10000`                                                                        | `'measured'` BidCos only: a client that does not take a callback within this time is dropped                                                                                                                  |
-| `pong`                         | `false` for `hmip`, `true` for the rest                                        | whether `ping` sends the `CENTRAL`/`PONG` event                                                                                                                                                               |
-| `pingDelay`                    | `0`                                                                            | milliseconds between `ping` and its `PONG`                                                                                                                                                                    |
-| `startDelay`                   | `0`                                                                            | milliseconds after `whenReady()` until the port accepts connections: a process that starts late (`sim.ports` knows the port from the start)                                                                   |
-| `unreachWrites`                | `'accept'`                                                                     | what `setValue`/`putParamset` to an unreachable device answer: `'accept'`, or `'fault'` (`notReachable`). The simulator's model, not a measurement                                                            |
-| `stickyWriteEvents`            | `true`                                                                         | `false`: a client's `setValue`/`putParamset` on a sticky datapoint (`FLAGS & 16`, the acknowledgement of `STICKY_UNREACH`) sends no event, see [Device and radio health](#device-and-radio-health)            |
-| `firmwareUpdateDelay`          | `0`                                                                            | milliseconds per step of a firmware update                                                                                                                                                                    |
-| `getServiceMessagesFault`      | `false`                                                                        | answer `getServiceMessages` with the unknown-method fault (`Invalid XML-RPC message`), as VirtualDevices, CUxD and hmipserver were seen to on 3.89.x                                                          |
-| `version`                      | `'2.6.0'` for `rfd` and `wired`, `'3.89.11.20260919'` for `hmip`               | what `getVersion` answers; the rest has no `getVersion`                                                                                                                                                       |
-| `lgwStatus`                    | –                                                                              | BidCos only: what `getLGWStatus` answers; without it the method is unknown, as on rfd 3.89.11                                                                                                                 |
-| `transmitterEventDelay`        | `false`                                                                        | with `deviceLogic`: an output's transmitter reports after its `EVENT_DELAY_VALUE` × `EVENT_DELAY_UNIT` (measured: ~3 s on an HmIPW-DRS8), not at once                                                         |
-| `deviceLogic`                  | the `deviceLogic` option                                                       | the devices of this interface act on their own, see [Devices acting on their own](#devices-acting-on-their-own)                                                                                               |
+| option                         | default                                                                                           |                                                                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configPendingMode`            | `'hmip'` for `hmip`, `'bidcos'` for `rfd` and `wired`, `'strict'` for the rest                    | what a MASTER write does, see [CONFIG_PENDING](#config_pending)                                                                                                                                               |
+| `configPendingOnWrite`         | `false`                                                                                           | raise `CONFIG_PENDING` for _every_ accepted MASTER write (implied by `'bidcos'` for every write that changes something)                                                                                       |
+| `configPendingDelay`           | `0`                                                                                               | milliseconds after which a non-sticky `CONFIG_PENDING` clears itself: the device taking the configuration (measured: 160-180 s on a thermostat that transmits regularly, "until the door opens" on a contact) |
+| `serviceMessagesEmptyAsString` | `false`                                                                                           | answer `getServiceMessages` with `''` instead of `[]` when nothing is pending, which is what rfd really does                                                                                                  |
+| `protocols`                    | `['binrpc', 'xmlrpc']` for `rfd` and `wired`                                                      | what the port of a BidCos interface answers                                                                                                                                                                   |
+| `listenerModel`                | `'isolated'`                                                                                      | `'measured'`: what the interface processes do with a callback server that hangs, see [below](#a-callback-server-that-hangs)                                                                                   |
+| `deliveryTimeout`              | `10000`                                                                                           | `'measured'` BidCos only: a client that does not take a callback within this time is dropped                                                                                                                  |
+| `pong`                         | `false` for `hmip`, `true` for the rest                                                           | whether `ping` sends the `CENTRAL`/`PONG` event                                                                                                                                                               |
+| `pingDelay`                    | `0`                                                                                               | milliseconds between `ping` and its `PONG`                                                                                                                                                                    |
+| `startDelay`                   | `0`                                                                                               | milliseconds after `whenReady()` until the port accepts connections: a process that starts late (`sim.ports` knows the port from the start)                                                                   |
+| `unreachWrites`                | `'accept'`                                                                                        | what `setValue`/`putParamset` to an unreachable device answer: `'accept'`, or `'fault'` (`notReachable`). The simulator's model, not a measurement                                                            |
+| `stickyWriteEvents`            | `true`                                                                                            | `false`: a client's `setValue`/`putParamset` on a sticky datapoint (`FLAGS & 16`, the acknowledgement of `STICKY_UNREACH`) sends no event, see [Device and radio health](#device-and-radio-health)            |
+| `firmwareUpdateDelay`          | `0`                                                                                               | milliseconds per step of a firmware update                                                                                                                                                                    |
+| `getServiceMessagesFault`      | `false`                                                                                           | answer `getServiceMessages` with the unknown-method fault (`Invalid XML-RPC message`), as VirtualDevices, CUxD and hmipserver were seen to on 3.89.x                                                          |
+| `version`                      | `'2.6.0'` for `rfd`, `'3.89.11.20260919'` for `hmip`, `'UNDEFINED'` for `virtual`                 | what `getVersion` answers; the rest has no `getVersion` (hs485d has none: `-1 getVersion: unknown method name`)                                                                                               |
+| `xmlrpcStyle`                  | `'hmipserver'` for `hmip` and `virtual`, `'xmlrpcpp'` for `rfd` and `wired`, `'plain'` for `cuxd` | the bytes of an XML-RPC answer, see [On the wire](#on-the-wire); `'plain'` is the simulator's answer until 1.6.0                                                                                              |
+| `unknownMethodAnswer`          | `'empty'` for `hmip` and `virtual`, `'fault'` for the rest                                        | a method the interface does not have: the unknown-method fault, or an empty 200 as hmipserver and VirtualDevices answer it                                                                                    |
+| `lgwStatus`                    | –                                                                                                 | BidCos only: what `getLGWStatus` answers; without it the method is unknown, as on rfd 3.89.11                                                                                                                 |
+| `transmitterEventDelay`        | `false`                                                                                           | with `deviceLogic`: an output's transmitter reports after its `EVENT_DELAY_VALUE` × `EVENT_DELAY_UNIT` (measured: ~3 s on an HmIPW-DRS8), not at once                                                         |
+| `deviceLogic`                  | the `deviceLogic` option                                                                          | the devices of this interface act on their own, see [Devices acting on their own](#devices-acting-on-their-own)                                                                                               |
 
 ## Scenario API
 
@@ -791,6 +794,32 @@ const {FAULT_TABLES} = require('hm-simulator/lib/faults.js');
 new HmSim({faults: FAULT_TABLES.bidcos});
 new HmSim({faults: {unknownParameter: {faultCode: -4, faultString: 'Unknown parameter'}}}); // one entry
 ```
+
+### On the wire
+
+The XML-RPC answers carry the bytes the interface processes send (measured on openccu-lite 2.3.0,
+firmware 3.89.14, and on 3.89.11), per interface (`interfaces.<iface>.xmlrpcStyle`):
+
+- **hmipserver and VirtualDevices** (`'hmipserver'`): `<?xml version='1.0' encoding='ISO-8859-1'?>`
+  and the answer on one line, with no header but `content-length` (no `Content-Type`). A method
+  they do not have is answered with an **empty 200** (`unknownMethodAnswer: 'empty'`), which
+  homematic-xmlrpc's client rejects as `Invalid XML-RPC message` without a `faultCode`.
+- **rfd and hs485d** (`'xmlrpcpp'`, their XmlRpc++ 0.13): `<?xml version="1.0"
+encoding="iso-8859-1"?>`, a newline, the value on a line of its own after a tab, headers
+  `Server: XMLRPC++ 0.13` and `Content-Type: text/xml; charset=iso-8859-1`. A method they do not
+  have is `-1 <method>: unknown method name`, over BIN-RPC as well (unless `faults` sets
+  `unknownMethod`).
+
+Both send text in **ISO-8859-1** (a character beyond it as a character reference) and integers as
+`<i4>`, strings as a bare `<value>` (see [Connecting a client](#connecting-a-client)). A client that reads the answer as
+UTF-8 whatever the prolog says - homematic-xmlrpc's client does unless given `responseEncoding:
+'latin1'` - turns `Küche` into mojibake, on a CCU as here. CUxD stays `'plain'`, homematic-xmlrpc's
+own answer (UTF-8, `<int>`, nothing declared), which every interface gives with `xmlrpcStyle:
+'plain'` and `unknownMethodAnswer: 'fault'` - the simulator's answers until 1.6.0.
+
+`getVersion` answers what the process does: rfd its version, hmipserver the firmware (`3.89.14` on
+openccu-lite 2.3.0, `3.89.11.20260919` on another system), VirtualDevices `UNDEFINED`; hs485d has
+none. The defaults are one measured system's; `interfaces.<iface>.version` sets another.
 
 ### Unknown addresses and paramsets
 

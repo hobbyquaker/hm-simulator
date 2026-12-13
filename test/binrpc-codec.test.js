@@ -60,6 +60,7 @@ describe('binrpc response encoding', () => {
 
     it('sends faults as a struct with faultCode and faultString', async () => {
         const result = await call('noSuchMethod', []);
-        assert.deepEqual(result, {faultCode: -1, faultString: 'Invalid XML-RPC message'});
+        // rfd names the method (measured on 3.89.11 and 3.89.14)
+        assert.deepEqual(result, {faultCode: -1, faultString: 'noSuchMethod: unknown method name'});
     });
 });

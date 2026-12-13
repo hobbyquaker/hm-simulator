@@ -64,10 +64,12 @@ describe('base rpc methods', () => {
     it('answers an unknown method with a fault', async () => {
         const viaBinrpc = await rfd('doesNotExist', []);
         assert.equal(viaBinrpc.faultCode, -1);
-        assert.equal(viaBinrpc.faultString, 'Invalid XML-RPC message');
+        assert.equal(viaBinrpc.faultString, 'doesNotExist: unknown method name');
 
+        // hmipserver answers an empty 200, which homematic-xmlrpc's client rejects as invalid
         await assert.rejects(hmip('doesNotExist', []), (error) => {
-            assert.equal(error.faultCode, -1);
+            assert.equal(error.faultCode, undefined);
+            assert.equal(error.message, 'Invalid XML-RPC message');
             return true;
         });
     });

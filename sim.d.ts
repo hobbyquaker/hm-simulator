@@ -147,6 +147,10 @@ declare namespace HmSim {
         firmwareUpdateDelay?: number;
         /** what `getVersion` answers */
         version?: string;
+        /** the bytes of an XML-RPC answer: hmipserver's, XmlRpc++'s (rfd, hs485d) or homematic-xmlrpc's own (`'plain'`, until 1.6.0) */
+        xmlrpcStyle?: 'hmipserver' | 'xmlrpcpp' | 'plain';
+        /** a method the interface does not have: the unknownMethod fault, or an empty 200 as hmipserver answers it */
+        unknownMethodAnswer?: 'fault' | 'empty';
         /** BidCos only: what `getLGWStatus` answers; unknown method without it */
         lgwStatus?: unknown;
         /** the devices of this interface act on their own (links, virtual channels, week programs); default: the `deviceLogic` option */

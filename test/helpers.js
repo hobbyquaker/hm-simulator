@@ -76,9 +76,13 @@ function binrpcCall(port) {
     return call;
 }
 
-/** xmlrpc client; faults arrive as the rejection reason. */
+/**
+ * xmlrpc client; faults arrive as the rejection reason. It reads the answers as ISO-8859-1, as the
+ * interface processes (and the simulator, see `xmlrpcStyle`) send them; `responseEncoding: 'utf8'`
+ * for an interface left at `'plain'`.
+ */
 function xmlrpcCall(port, options = {}) {
-    const client = xmlrpc.createClient({host: '127.0.0.1', port, path: '/', ...options});
+    const client = xmlrpc.createClient({host: '127.0.0.1', port, path: '/', responseEncoding: 'latin1', ...options});
     const call = promisify(client);
     call.close = () => {};
     return call;
