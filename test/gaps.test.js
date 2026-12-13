@@ -12,8 +12,12 @@ const {createControlServer} = require('../lib/control.js');
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-/** A heating group as VirtualDevices lists it, in the layout of the descriptions the fixture carries. */
-function heatingGroup(address) {
+/**
+ * A heating group as VirtualDevices lists it, in the layout of the descriptions the fixture carries:
+ * firmware 2.0.0 (`VERSION` 131072) as a group made today is, with channel 6
+ * `CLIMATECONTROL_FLOOR_TRANSCEIVER`; 1.0.0 (65536) as an older group, channels 0 to 5.
+ */
+function heatingGroup(address, firmware = '2.0.0') {
     const types = [
         ['MAINTENANCE', ['MASTER', 'VALUES']],
         ['HEATING_CLIMATECONTROL_TRANSCEIVER', ['MASTER', 'VALUES']],
@@ -22,7 +26,10 @@ function heatingGroup(address) {
         ['SWITCH_TRANSMITTER', ['MASTER', 'VALUES']],
         ['KEY_TRANSCEIVER', ['MASTER']],
     ];
-    const common = {FIRMWARE: '1.0.0', VERSION: 65536, FLAGS: 1};
+    if (firmware === '2.0.0') {
+        types.push(['CLIMATECONTROL_FLOOR_TRANSCEIVER', ['VALUES']]);
+    }
+    const common = {FIRMWARE: firmware, VERSION: firmware === '2.0.0' ? 131072 : 65536, FLAGS: 1};
     return [
         {
             ...common,
@@ -75,26 +82,125 @@ describe('the lab fixture', () => {
         }
     });
 
-    it('describes a heating group on VirtualDevices', async () => {
-        sim.addDevice('virtual', ...heatingGroup('INT0000001'));
+    for (const [firmware, address, channels] of [
+        ['2.0.0', 'INT0000001', 7],
+        ['1.0.0', 'INT0000002', 6],
+    ]) {
+        it(`describes a heating group of firmware ${firmware} on VirtualDevices`, async () => {
+            sim.addDevice('virtual', ...heatingGroup(address, firmware));
+            const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+            const device = await call('getDeviceDescription', [address]);
+            assert.equal(device.CHILDREN.length, channels);
+            // the group's own MASTER is empty, as hmipserver describes it
+            assert.deepEqual(await call('getParamsetDescription', [address, 'MASTER']), {});
+            for (const [channel, paramset] of [
+                ['0', 'VALUES'],
+                ['1', 'MASTER'],
+                ['1', 'VALUES'],
+            ]) {
+                const description = await call('getParamsetDescription', [`${address}:${channel}`, paramset]);
+                assert.equal(typeof description, 'object', `${address}:${channel} ${paramset}`);
+                assert.ok(Object.keys(description).length > 0, `${address}:${channel} ${paramset}`);
+            }
+            const values = await call('getParamsetDescription', [`${address}:1`, 'VALUES']);
+            assert.ok(values.SET_POINT_TEMPERATURE);
+            assert.deepEqual(
+                sim.getMissingParamsetDescriptions().filter((entry) => entry.iface === 'virtual'),
+                [],
+            );
+        });
+    }
+
+    it('describes the floor heating channel of a 2.0.0 group, VALUES only', async () => {
         const call = xmlrpcCall(ports.virtual, {path: '/groups'});
-        // the group's own MASTER is empty, as hmipserver describes it
-        assert.deepEqual(await call('getParamsetDescription', ['INT0000001', 'MASTER']), {});
-        for (const [address, paramset] of [
-            ['INT0000001:0', 'VALUES'],
-            ['INT0000001:1', 'MASTER'],
-            ['INT0000001:1', 'VALUES'],
-        ]) {
-            const description = await call('getParamsetDescription', [address, paramset]);
-            assert.equal(typeof description, 'object', `${address} ${paramset}`);
-            assert.ok(Object.keys(description).length > 0, `${address} ${paramset}`);
-        }
-        const values = await call('getParamsetDescription', ['INT0000001:1', 'VALUES']);
-        assert.ok(values.SET_POINT_TEMPERATURE);
-        assert.deepEqual(
-            sim.getMissingParamsetDescriptions().filter((entry) => entry.iface === 'virtual'),
-            [],
+        const channel = await call('getDeviceDescription', ['INT0000001:6']);
+        assert.equal(channel.TYPE, 'CLIMATECONTROL_FLOOR_TRANSCEIVER');
+        assert.deepEqual(channel.PARAMSETS, ['VALUES']);
+        const values = await call('getParamsetDescription', ['INT0000001:6', 'VALUES']);
+        assert.deepEqual(Object.keys(values).sort(), [
+            'DEW_POINT_ALARM',
+            'EMERGENCY_OPERATION',
+            'EXTERNAL_CLOCK',
+            'FROST_PROTECTION',
+            'HUMIDITY_LIMITER',
+            'ON_TIME',
+            'PRE_HUMIDITY_LIMITER',
+            'STATE',
+        ]);
+        await assert.rejects(
+            call('getParamsetDescription', ['INT0000001:6', 'MASTER']),
+            (error) => error.faultCode === -3,
         );
+    });
+});
+
+describe('VirtualDevices: an unknown address', () => {
+    let sim;
+    let ports;
+
+    before(async () => {
+        ({sim, ports} = await startSim({
+            devices: copy(lab.devices),
+            paramsetDescriptions: lab.paramsetDescriptions,
+            config: {virtualListenPort: 0},
+        }));
+        sim.addDevice('virtual', ...heatingGroup('INT0000001'));
+    });
+    after(() => sim.close());
+
+    // measured on openccu-lite 2.3.0 (HmIP-HEATING) and a CCU3 3.89.14 (HM-CC-VG-1)
+    const EMPTY = {
+        TYPE: '',
+        SUBTYPE: '',
+        ADDRESS: '',
+        RF_ADDRESS: 0,
+        CHILDREN: '',
+        PARENT: '',
+        PARENT_TYPE: '',
+        INDEX: 0,
+        AES_ACTIVE: 0,
+        PARAMSETS: '',
+        FIRMWARE: '',
+        AVAILABLE_FIRMWARE: '',
+        UPDATABLE: true,
+        FIRMWARE_UPDATE_STATE: '',
+        VERSION: 0,
+        FLAGS: 0,
+        LINK_SOURCE_ROLES: '',
+        LINK_TARGET_ROLES: '',
+        DIRECTION: 0,
+        GROUP: '',
+        TEAM: '',
+        TEAM_TAG: '',
+        TEAM_CHANNELS: '',
+        INTERFACE: '',
+        ROAMING: 0,
+        RX_MODE: 0,
+    };
+
+    for (const address of ['INT9999999', 'INT9999999:3', 'INT0000001:7', 'NOSUCHADDRESS']) {
+        it(`answers getDeviceDescription(${address}) with an empty description, not a fault`, async () => {
+            const call = xmlrpcCall(ports.virtual, {path: '/groups'});
+            assert.deepEqual(await call('getDeviceDescription', [address]), EMPTY);
+        });
+    }
+
+    it('keeps the fault on the other interfaces', async () => {
+        const hmip = xmlrpcCall(ports.hmip);
+        await assert.rejects(hmip('getDeviceDescription', ['INT9999999']), (error) => error.faultCode === -2);
+        const rfd = binrpcCall(ports.rfd);
+        try {
+            // binrpc hands a fault over as the answer
+            assert.equal((await rfd('getDeviceDescription', ['INT9999999'])).faultCode, -2);
+        } finally {
+            rfd.close();
+        }
+    });
+
+    it('answers a fresh object each time', async () => {
+        const first = sim.getDeviceDescription('virtual', 'INT9999999');
+        first.TYPE = 'changed';
+        assert.equal(sim.getDeviceDescription('virtual', 'INT9999999').TYPE, '');
     });
 });
 

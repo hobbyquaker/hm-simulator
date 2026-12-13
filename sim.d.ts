@@ -498,6 +498,11 @@ declare class HmSim {
         device: string | HmSim.DeviceDescription,
         paramset: string,
     ): HmSim.ParamsetDescription | undefined;
+    /**
+     * The RPC `getDeviceDescription`: faults for an unknown address, except on `virtual`
+     * (VirtualDevices), which answers an empty description - `ADDRESS` `''`, and `CHILDREN`,
+     * `PARAMSETS` and `TEAM_CHANNELS` empty strings rather than arrays, as measured.
+     */
     getDeviceDescription(iface: string, address: string): HmSim.DeviceDescription;
     /** the RPC `getParamsetDescription`: faults for an unknown address or a paramset the channel lacks */
     describeParamset(iface: string, address: string, paramset: string): HmSim.ParamsetDescription | undefined;

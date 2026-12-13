@@ -489,11 +489,14 @@ Real hardware's oddities stay: the CCU's own `HmIP-RCV-50` sends a trailing **em
 `CHILDREN`, for instance. Two additions by hand: `paramsets` gives the HM-CC-TC a week profile a
 week editor accepts (the descriptions' defaults leave the end times of slots 3 to 24 at 0, below
 `MIN`; pass `paramsets: lab.paramsets` to the constructor, `--devices` takes it along), and the
-descriptions of a VirtualDevices heating group (`HmIP-HEATING` firmware 1.0.0, `VERSION` 65536:
-channels 0 `MAINTENANCE`, 1 `HEATING_CLIMATECONTROL_TRANSCEIVER`, 2
-`HEATING_CLIMATECONTROL_SWITCH_TRANSMITTER`, 3 `ROTARY_HANDLE_TRANSCEIVER`, 4 `SWITCH_TRANSMITTER`,
-5 `KEY_TRANSCEIVER`) for a test that adds one with `addDevice('virtual', …)`; a group of another
-firmware, `VERSION` or channel type has no description and answers `''`. The file is also a device file for the command line (`--devices`; add
+descriptions of a VirtualDevices heating group for a test that adds one with
+`addDevice('virtual', …)`: `HmIP-HEATING` firmware 2.0.0, `VERSION` 131072, as a group made today
+is described (measured on openccu-lite 2.3.0, firmware base 3.89.14) - channels 0 `MAINTENANCE`, 1
+`HEATING_CLIMATECONTROL_TRANSCEIVER`, 2 `HEATING_CLIMATECONTROL_SWITCH_TRANSMITTER` (MASTER only), 3
+`ROTARY_HANDLE_TRANSCEIVER`, 4 `SWITCH_TRANSMITTER`, 5 `KEY_TRANSCEIVER` (MASTER only), 6
+`CLIMATECONTROL_FLOOR_TRANSCEIVER` (VALUES only), the device's own MASTER empty - and the older
+firmware 1.0.0, `VERSION` 65536, with channels 0 to 5 alone, which groups made earlier keep. A group
+of another firmware, `VERSION` or channel type has no description and answers `''`. The file is also a device file for the command line (`--devices`; add
 `--wired-port 0` or a port for BidCos-Wired).
 
 **`data/fixtures/hmip-wired.json`**: a wired blind actuator HmIPW-DRBL4 (firmware 1.6.0, four
@@ -776,6 +779,13 @@ address alike: an address the interface does not know is a fault from every meth
 `getDeviceDescription`, `getParamsetDescription`, `getParamset`, `getLinks`, `getLinkPeers` - rfd's
 `-2 Unknown instance`, hmipserver's `-2 Invalid device`. The simulator answers `unknownInstance` of
 the table in force everywhere (until 1.3.1 `getParamsetDescription` answered `''` there).
+
+VirtualDevices is the exception for `getDeviceDescription`: an address it does not know - a device,
+a channel, or a channel number a group does not have - answers an **empty description**, every
+field present and empty (`ADDRESS` `""`, `TYPE` `""`, `VERSION` 0, `FLAGS` 0, `CHILDREN`,
+`PARAMSETS` and `TEAM_CHANNELS` empty strings), not a fault; measured for `HmIP-HEATING` groups on
+openccu-lite 2.3.0 and for `HM-CC-VG-1` groups on a CCU3 3.89.14. The simulator answers the same
+(until 1.5.1 the fault). A client tells it apart from a real description by its empty `ADDRESS`.
 
 `getParamsetDescription` of a paramset the channel does not have: hmipserver answers `-3 Unknown
 Paramset: <name>`; rfd answers `-3 Unknown paramset` on a channel without a `LINK` paramset and the

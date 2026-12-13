@@ -41,6 +41,14 @@ GitHub release notes.
   the value from the measured table `tools/rx-modes.json`, and a test checks every shipped device
   list against the lab dump and that table. hmipserver's `RX_MODE` is loose (0 on mains actuators,
   3 or 4 on battery devices, 12 on HmIP-Wired); the values of `data/devices-hmip.json` are real.
+- VirtualDevices answers `getDeviceDescription` of an address it does not know with an empty
+  description (every field present, `ADDRESS` and `TYPE` empty, `VERSION` 0), as it does on a CCU
+  (measured for HmIP and BidCos heating groups); it answered the unknown-instance fault. rfd, hs485d
+  and hmipserver keep the fault.
+- `data/fixtures/lab-2026-09.json` and the bundled descriptions carry a heating group as a new one is
+  described today: `HmIP-HEATING` 2.0.0 (`VERSION` 131072) with channels 0 to 6, channel 6
+  `CLIMATECONTROL_FLOOR_TRANSCEIVER` with VALUES only (measured). The 1.0.0 descriptions stay for
+  groups made earlier.
 - `offerFirmware` on rfd and hs485d sets no `FIRMWARE_UPDATE_STATE` (their descriptions have no such
   field) and sets `UPDATABLE` to 1; the update then sets `FIRMWARE`. HmIP is unchanged.
 
