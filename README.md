@@ -665,7 +665,8 @@ conformance cases (`test/data/hdc-virtual-cases.json`: every rule at six level p
 worked example A 70 % OR, B 25 % NOR, C 80 % ANDINVERS = 20 %) the tests run against the
 simulated devices. Measured on an HmIPW-DRS8 (2026-12-11): `((0 o A) o B) o C` on a switch (0 AND A
 is off; C on ANDINVERS blocks; XOR of two on is off); **a changed rule applies at the next level
-change** of one of the three channels, not at once; each channel holds one state; the transmitter
+change** of one of the three channels, not at once, and a write of the level a channel already has
+is no change (sending A's level again does not apply a new rule); each channel holds one state; the transmitter
 reports late, after its `EVENT_DELAY_*` (`transmitterEventDelay`; at once by default). A BidCos
 dimmer combines its real `DIMMER` channel and its `VIRTUAL_DIMMER` channels the same way (an
 inference from the device files); no channel reports that output, `getOutputs` does.

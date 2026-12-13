@@ -80,9 +80,13 @@ describe('virtual channels in the simulated devices (deviceLogic)', () => {
                 LOGIC_COMBINATION: steps[at] ? steps[at].rule : 'LOGIC_INACTIVE',
             });
         }
+        // the device recomputes only at a real level change, so each level goes through its opposite
         for (let at = 0; at < 3; at++) {
             const level = steps[at] ? steps[at].level : 0;
-            sim.setValue('hmip', `${device}:${first + at}`, datapoint, datapoint === 'STATE' ? level > 0 : level);
+            const other = level > 0 ? 0 : 1;
+            for (const value of [other, level]) {
+                sim.setValue('hmip', `${device}:${first + at}`, datapoint, datapoint === 'STATE' ? value > 0 : value);
+            }
         }
     }
 
@@ -142,7 +146,33 @@ describe('virtual channels in the simulated devices (deviceLogic)', () => {
         sim.putParamset('hmip', `${DRS8}:7`, 'MASTER', {LOGIC_COMBINATION: 'LOGIC_AND'});
         assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), true, 'not at once');
         sim.setValue('hmip', `${DRS8}:8`, 'STATE', false);
+        assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), true, 'not at an unchanged level');
+        sim.setValue('hmip', `${DRS8}:7`, 'STATE', true);
+        sim.setValue('hmip', `${DRS8}:7`, 'STATE', false);
         assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), false, 'at the next level change');
+        sim.putParamset('hmip', `${DRS8}:7`, 'MASTER', {LOGIC_COMBINATION: 'LOGIC_OR'});
+    });
+
+    it('leaves the output alone when a client writes an unchanged level after a rule change (measured)', async () => {
+        drive(
+            DRS8,
+            6,
+            [
+                {rule: 'LOGIC_OR', level: 1},
+                {rule: 'LOGIC_OR', level: 1},
+            ],
+            'STATE',
+        );
+        assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), true);
+        sim.putParamset('hmip', `${DRS8}:7`, 'MASTER', {LOGIC_COMBINATION: 'LOGIC_XOR'});
+        const call = xmlrpcCall(ports.hmip);
+        // "apply now" by sending A's and B's levels again: the real device does nothing
+        await call('setValue', [`${DRS8}:6`, 'STATE', true]);
+        await call('setValue', [`${DRS8}:7`, 'STATE', true]);
+        assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), true);
+        await call('setValue', [`${DRS8}:7`, 'STATE', false]);
+        await call('setValue', [`${DRS8}:7`, 'STATE', true]);
+        assert.equal(sim.getValue('hmip', `${DRS8}:5`, 'STATE'), false, '1 XOR 1 at a real change');
         sim.putParamset('hmip', `${DRS8}:7`, 'MASTER', {LOGIC_COMBINATION: 'LOGIC_OR'});
     });
 

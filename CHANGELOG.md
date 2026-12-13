@@ -13,6 +13,9 @@ GitHub release notes.
   `listDevices`, `getDeviceDescription` and `newDevices`, as measured on openccu-lite 2.3.0; a
   group's own `CHILDREN` stays an array, and so do the other interfaces'. A client that decodes
   `CHILDREN` strictly as an array must take a string as well - the real VirtualDevices sends one.
+- With `deviceLogic`, a virtual actuator channel's output is recomputed only when a level really
+  changes: writing the level a channel already has - to apply a changed rule, say - leaves the
+  output as it is, as measured on an HmIPW-DRS8. It was recomputed at every write.
 
 ## 1.6.0 — 2026-12-13
 
